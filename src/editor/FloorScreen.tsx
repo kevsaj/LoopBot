@@ -705,7 +705,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
 
       <section className={`board-wrap band-${level.band}`} data-flavour={flavourOf(level.band)}>
         <Board update={board} rotateSignal={rotateSignal} band={level.band} preview={preview} />
-        <div className="step-counter" aria-live="polite">
+        <div className="step-counter">
           <span>
             {t('{used} / {slots} commands', { used: total, slots: Object.values(level.slots).reduce((a, b) => a + (b ?? 0), 0) })}
             {custom?.noPar ? '' : ` · ${t('par {n}', { n: level.par.commands })}`}
