@@ -1,0 +1,3 @@
+/* App name shown under the icon. Having this file in fr.lproj also tells the App Store the app is available in this language. */
+"CFBundleDisplayName" = "LoopBot";
+"CFBundleName" = "LoopBot";
