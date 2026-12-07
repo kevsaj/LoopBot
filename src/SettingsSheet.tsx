@@ -18,7 +18,9 @@ import { PackSheet } from './store/PackSheet';
 import { SkylineSheet } from './store/SkylineSheet';
 import { ownsSkyline } from './store/skyline';
 import { OVERFLOW_ON, TOWERS } from './levels/towers';
-import { bigTextOn, setBigText } from './textSize';
+import { setTextSize, textSize } from './textSize';
+import type { TextSize } from './textSize';
+import { deviceWantsContrast, moreContrastPref, setMoreContrast } from './a11y/contrast';
 import { deviceReducesMotion, reduceMotionPref, setReduceMotion } from './a11y/motion';
 import { useColourful } from './colourful';
 import { remindersAvailable } from './reminder';
@@ -67,6 +69,52 @@ function LinkRow({ href, children, value }: { href: string; children: ReactNode;
         ›
       </span>
     </a>
+  );
+}
+
+/**
+ * Settings > Text size: three real radio buttons drawn as one segmented row, each with a sample
+ * "Aa" at its own size, so the choice reads without needing the words.
+ */
+function TextSizeRow() {
+  const [size, setSize] = useState<TextSize>(textSize);
+  const name = useId();
+  const capId = useId();
+  const options: { v: TextSize; label: string }[] = [
+    { v: 0, label: t('Normal') },
+    { v: 1, label: t('Larger') },
+    { v: 2, label: t('Largest') },
+  ];
+  return (
+    <div className="set-item">
+      <fieldset className="set-choice" aria-describedby={capId}>
+        <legend className="set-label">{t('Text size')}</legend>
+        <div className="seg">
+          {options.map((o) => (
+            <label key={o.v} className={`seg-opt${size === o.v ? ' on' : ''}`}>
+              <input
+                type="radio"
+                name={name}
+                className="sr-only"
+                checked={size === o.v}
+                onChange={() => {
+                  fx.tap();
+                  setSize(o.v);
+                  setTextSize(o.v);
+                }}
+              />
+              <span className={`seg-aa seg-aa-${o.v}`} aria-hidden="true">
+                Aa
+              </span>
+              <span className="seg-label">{o.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="set-caption" id={capId}>
+        {t('For the program, blocks, story and menus')}
+      </p>
+    </div>
   );
 }
 
@@ -144,7 +192,7 @@ export function SettingsSheet({ progress, setProgress, onClose, floor, floorTitl
   const [sound, setSound] = useState(!isMuted());
   const [music, setMusic] = useState(musicOn());
   const [haptics, setHaptics] = useState(hapticsOn());
-  const [bigText, setBigTextState] = useState(bigTextOn);
+  const [contrast, setContrast] = useState(moreContrastPref);
   const [calm, setCalm] = useState(reduceMotionPref);
   const [colourful, setColourfulState] = useColourful();
   const [stats, setStats] = useState(statsOn());
@@ -203,13 +251,15 @@ export function SettingsSheet({ progress, setProgress, onClose, floor, floorTitl
                 fx.tap();
               }}
             />
+            <TextSizeRow />
             <Toggle
-              label={t('Larger text')}
-              caption={t('For the program, blocks, story and menus')}
-              on={bigText}
+              label={t('Stronger contrast')}
+              caption={deviceWantsContrast() ? t('On because your device asks for more contrast.') : t('Brighter grey text and clearer edges')}
+              on={contrast || deviceWantsContrast()}
+              disabled={deviceWantsContrast()}
               onChange={(on) => {
-                setBigText(on);
-                setBigTextState(on);
+                setMoreContrast(on);
+                setContrast(on);
                 fx.tap();
               }}
             />

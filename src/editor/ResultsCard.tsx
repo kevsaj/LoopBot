@@ -307,7 +307,7 @@ export function ResultsCard({ floorNumber, tower = 1, floorCount, earned, prevBe
             </button>
           ) : (
             <button type="button" className={`pill primary results-main${shown >= 3 ? ' nudge' : ''}`} onClick={() => (fx.tap(), onNext())}>
-              {t('Next floor →')}
+              {t('Next floor')} <Icon name="next" size={20} />
             </button>
           )}
           <div className="results-more">

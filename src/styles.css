@@ -281,8 +281,12 @@ select:focus-visible {
   flex-direction: column;
   gap: 2px;
   position: absolute;
-  top: 8px;
-  left: 10px;
+  top: 6px;
+  left: 6px;
+  /* a soft backing, so stars, lamps and tiles in the scene never show through the numbers */
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--glass-soft);
   font-size: var(--fs-xs);
   color: var(--quiet);
   font-variant-numeric: tabular-nums;
@@ -1918,7 +1922,6 @@ select:focus-visible {
   margin: 0;
   color: #e3dcf2;
   font-size: var(--fs-base);
-  opacity: 0.85;
   animation: title-up 0.45s cubic-bezier(0.2, 1, 0.3, 1) 1.05s both;
 }
 .title-actions {
@@ -3506,6 +3509,133 @@ button.set-row {
   font-size: var(--fs-md);
 }
 
+/* Settings > Text size > Largest: the same reading text about 35 to 50 percent bigger than Normal. */
+.huge-text .terminal {
+  font-size: var(--fs-lg);
+}
+.huge-text .line-tile,
+.huge-text .tf-title,
+.huge-text .radio-line,
+.huge-text .ending-caption {
+  font-size: var(--fs-2xl);
+}
+.huge-text .chip {
+  font-size: var(--fs-input);
+}
+.huge-text .tab,
+.huge-text .pill {
+  font-size: var(--fs-xl);
+}
+.huge-text .floor-name,
+.huge-text .set-group-name {
+  font-size: var(--fs-3xl);
+}
+.huge-text .set-group-sub {
+  font-size: var(--fs-lg);
+}
+.huge-text .set-label,
+.huge-text .results,
+.huge-text .hint-text,
+.huge-text .tip,
+.huge-text .story {
+  font-size: var(--fs-2xl);
+}
+.huge-text .set-caption,
+.huge-text .ach-how,
+.huge-text .screen-kicker,
+.huge-text .tower-band,
+.huge-text .step-counter {
+  font-size: var(--fs-input);
+}
+.big-text .step-counter {
+  font-size: var(--fs-md);
+}
+
+/* Settings > Text size: one segmented row of three radio buttons. */
+.set-choice {
+  margin: 0;
+  padding: 12px 16px 14px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+}
+.set-choice legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.seg {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.seg-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 4px;
+  border-radius: var(--r-sm);
+  color: var(--quiet);
+  text-align: center;
+  cursor: pointer;
+}
+.seg-opt.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.seg-opt:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.seg-aa {
+  font-weight: 700;
+  line-height: 1;
+}
+.seg-aa-0 {
+  font-size: var(--fs-md);
+}
+.seg-aa-1 {
+  font-size: var(--fs-xl);
+}
+.seg-aa-2 {
+  font-size: var(--fs-3xl);
+}
+.seg-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Settings > Stronger contrast (or the device's Increase Contrast): brighter grey text, clearer
+   edges, and panels over the sky or the board that hide what's behind them. */
+:root.more-contrast {
+  --quiet: #ccd0e6;
+  --line: #6a7099;
+  --card-line: rgba(255, 255, 255, 0.22);
+  /* solid panels: nothing behind shows through */
+  --glass: var(--panel);
+  --glass-strong: var(--panel);
+  --glass-soft: var(--bg);
+  --bg-glass: var(--bg);
+}
+:root.more-contrast .set-row,
+:root.more-contrast .set-choice,
+:root.more-contrast .set-group-head {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:root.more-contrast .tab-tool:disabled {
+  opacity: 0.55;
+}
+
 /* --- LoopBot Plus --- */
 .plus-word {
   color: var(--warn);
@@ -4593,6 +4723,13 @@ textarea:focus-visible,
   .board-foot.with-tip .terminal {
     display: none;
   }
+  /* Largest text on a short screen: keep the story box from covering the board. */
+  .huge-text .terminal {
+    font-size: var(--fs-base);
+  }
+  .huge-text .floor-name {
+    font-size: var(--fs-2xl);
+  }
 }
 /* Narrow screens: the run buttons stay on one line instead of growing to two. */
 @media (max-width: 360px) {
@@ -4607,7 +4744,8 @@ textarea:focus-visible,
   .run-controls .pill.speed {
     flex-basis: 50px;
   }
-  .big-text .run-controls .pill {
+  .big-text .run-controls .pill,
+  .huge-text .run-controls .pill {
     font-size: var(--fs-input);
   }
 }

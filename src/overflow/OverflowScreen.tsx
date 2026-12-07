@@ -368,7 +368,7 @@ export function OverflowScreen({ state, unlocked, onBack, onSettings, onStart, o
                   {t('End climb')}
                 </button>
                 <button type="button" className="pill ovf-gold" onClick={() => (fx.tap(), onContinue())}>
-                  {run.done ? t('Climb on →') : t('Continue →')}
+                  {run.done ? t('Climb on') : t('Continue')} <Icon name="next" size={18} />
                 </button>
               </div>
             )}

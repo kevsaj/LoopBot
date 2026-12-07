@@ -6,21 +6,24 @@ import './colourful.css';
 import { restoreSaves } from './storage/persist';
 import { applyTextSize, readDeviceTextSize } from './textSize';
 import { applyMotion } from './a11y/motion';
+import { applyContrast } from './a11y/contrast';
 import { applyColourful } from './colourful';
 import { watchDialogs } from './a11y/dialogs';
 import { applyDisplay, devPcPreview } from './display';
 
 applyTextSize();
 applyMotion();
+applyContrast();
 applyColourful();
 applyDisplay(devPcPreview());
 watchDialogs();
 
 // On the phones, bring saves back from the native copy first if the WebView storage was wiped,
-// and read Android's Font size (it picks the Larger text default).
+// and read the device's text size (it picks the Text size default).
 void Promise.allSettled([restoreSaves(), readDeviceTextSize()]).finally(() => {
   applyTextSize();
   applyMotion();
+  applyContrast();
   applyColourful();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
