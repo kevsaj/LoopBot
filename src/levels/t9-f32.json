@@ -1,0 +1,167 @@
+{
+  "id": "t9-f32",
+  "title": "While Lost",
+  "band": "maze",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "tiles": [
+    "#eeee#",
+    "#....#",
+    "......"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 10,
+    "F1": 4
+  },
+  "par": {
+    "commands": 8,
+    "steps": 13
+  },
+  "reference": "forward turn_left while not surprise_is open { turn_right forward turn_left } forward forward",
+  "hints": [
+    "Four hedges, and only one is open. It could be any of them.",
+    "Face the first hedge. While it is not open: turn right, forward, turn left. Then go through.",
+    "forward turn_left while not surprise_is open { turn_right forward turn_left } forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"Four hedges. One way out. Keep walking, little robot. Keep asking.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 4,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0
+    ]
+  ]
+}

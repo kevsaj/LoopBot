@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import { boardColors, mixColor, tipPoints } from '../rewards/looks';
 import type { TipShape } from '../rewards/looks';
-import type { Facing, PartnerName, World } from '../sim/types';
+import type { Facing, PartnerName, Tile, World } from '../sim/types';
 import { ahead, isWalkable, surfaceHeight } from '../sim/world';
 import { webglRenderTargetsWork } from './webglProbe';
 import { onMotionChange, reducedMotion } from '../a11y/motion';
@@ -551,6 +551,71 @@ const BANDS: Record<string, Partial<typeof C>> = {
     edge: 0x060812,
     void: 0x04060e,
   },
+  // Tower 9, Misadventure (the Wonky Keep). The Crypt: mossy flagstones, candlelit purple stone.
+  crypt: {
+    floorTop: 0xd8d0c4,
+    floorL: 0xb0a898,
+    floorR: 0x8e8676,
+    floorEdge: 0xf0eade,
+    wallTop: 0x4a3a62,
+    wallL: 0x3a2e4e,
+    wallR: 0x2c223c,
+    wallCap: 0x9ad06a,
+    edge: 0x120e18,
+    void: 0x0e0a14,
+  },
+  // The Train: polished carriage boards between red velvet walls.
+  train: {
+    floorTop: 0xe6c89a,
+    floorL: 0xc0a274,
+    floorR: 0x9c8058,
+    floorEdge: 0xfae4bc,
+    wallTop: 0x9a3a3a,
+    wallL: 0x7c2e2e,
+    wallR: 0x602222,
+    wallCap: 0xf2c24a,
+    edge: 0x1e100c,
+    void: 0x180c0a,
+  },
+  // The Mountain: snowy rock paths, slate cliffs, a bright sky.
+  mountain: {
+    floorTop: 0xeef4f8,
+    floorL: 0xc4d0d8,
+    floorR: 0xa0aeb8,
+    floorEdge: 0xffffff,
+    wallTop: 0x5a6a7a,
+    wallL: 0x4a5866,
+    wallR: 0x3a4652,
+    wallCap: 0x9ad0f2,
+    edge: 0x101820,
+    void: 0x0c141c,
+  },
+  // The Hedge Maze: clipped lawn paths between tall green hedges.
+  maze: {
+    floorTop: 0xd4ec9e,
+    floorL: 0xaac878,
+    floorR: 0x88a65a,
+    floorEdge: 0xeefac8,
+    wallTop: 0x3a8a40,
+    wallL: 0x2e7034,
+    wallR: 0x225828,
+    wallCap: 0xf28ab4,
+    edge: 0x0c1a0c,
+    void: 0x0a160a,
+  },
+  // The Finale: the studio stage under hot pink and amber lights.
+  finale: {
+    floorTop: 0xf4e2d8,
+    floorL: 0xd0bcb0,
+    floorR: 0xae9a8e,
+    floorEdge: 0xfff4ee,
+    wallTop: 0x5a2a6e,
+    wallL: 0x48225a,
+    wallR: 0x381a46,
+    wallCap: 0xffc94d,
+    edge: 0x140a18,
+    void: 0x10081a,
+  },
   // Overflow, the tower of Babel. The Brickyard: sun-dried mudbrick, kiln-dark walls.
   brickyard: {
     floorTop: 0xe6c591,
@@ -699,7 +764,7 @@ type Grid = { rx: number; ry: number };
 
 /** Everything drawStatic reads that can change during a run: crates, switches, doors, cracks and lit mosaics. */
 function staticKey(w: World): string {
-  return `${w.boxes.map((r) => r.join('')).join('/')}|${Object.values(w.switches).join()}|${Object.values(w.doors).join()}|${Object.values(w.cracked ?? {}).join()}|${Object.values(w.lit ?? {}).join()}${w.ventCycle ? `|${w.clock % w.ventCycle}` : ''}`;
+  return `${w.boxes.map((r) => r.join('')).join('/')}|${Object.values(w.switches).join()}|${Object.values(w.doors).join()}|${Object.values(w.cracked ?? {}).join()}|${Object.values(w.lit ?? {}).join()}${w.ventCycle ? `|${w.clock % w.ventCycle}` : ''}|${(w.revealed ?? []).join()}|${Object.values(w.bonked ?? {}).join()}`;
 }
 
 /** How LoopBot's eye looks right now. */
@@ -960,6 +1025,98 @@ export class BoardScene extends Phaser.Scene {
     this.diamond(g, sx, sy, top, scale);
   }
 
+  /** The Wonky Keep: a prop in the way, drawn by kind. A bonked cutout lies flat and can be walked over. */
+  private prop(g: Phaser.GameObjects.Graphics, sx: number, sy: number, kind: Tile['prop'], flat: boolean) {
+    const h = WALL_H * HU;
+    const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
+    switch (kind) {
+      case 'cutout': {
+        if (flat) {
+          // knocked over: a cardboard sheet lying on the floor, its painted face to the sky
+          this.diamond(g, sx, sy, 0xc9a46a, 0.7, 1);
+          this.diamond(g, sx, sy, 0xf2e2c0, 0.5, 1);
+          g.fillStyle(0x2a2030, 0.8);
+          g.fillCircle(sx - 4, sy - 1, 1.6);
+          g.fillCircle(sx + 4, sy - 1, 1.6);
+          return;
+        }
+        // a cardboard cutout of a monster on a little prop stand
+        g.fillStyle(0x8a6a44, 1);
+        g.fillRect(sx - 1.5, sy - 8, 3, 10);
+        g.fillStyle(0xc9a46a, 1);
+        g.fillRoundedRect(sx - TW * 0.2, sy - h - 2, TW * 0.4, h - 4, 6);
+        g.fillStyle(0xf2e2c0, 1);
+        g.fillRoundedRect(sx - TW * 0.17, sy - h + 1, TW * 0.34, h - 10, 5);
+        g.fillStyle(0x2a2030, 0.9);
+        g.fillCircle(sx - 5, sy - h * 0.62, 2.4);
+        g.fillCircle(sx + 5, sy - h * 0.62, 2.4);
+        g.lineStyle(2, 0x2a2030, 0.9);
+        g.lineBetween(sx - 6, sy - h * 0.38, sx + 6, sy - h * 0.38);
+        return;
+      }
+      case 'boulder': {
+        g.fillStyle(0x000000, 0.2);
+        g.fillEllipse(sx, sy + 2, TW * 0.6, TH * 0.5);
+        g.fillStyle(0x7c7a84, 1);
+        g.fillCircle(sx, sy - h * 0.42, TW * 0.27);
+        g.fillStyle(0x9c9aa6, 1);
+        g.fillCircle(sx - 4, sy - h * 0.5, TW * 0.18);
+        g.fillStyle(0xc4c2cc, 0.8);
+        g.fillCircle(sx - 7, sy - h * 0.58, TW * 0.06);
+        return;
+      }
+      case 'topiary':
+      case 'hedge': {
+        // a hedge block, or a topiary monster with two round leafy heads
+        this.prism(g, sx, sy - h * 0.55, h * 0.55, 0x4cae52, 0x3a8c40, 0x2c6e32, 0.8);
+        if (kind === 'topiary') {
+          g.fillStyle(0x56bc5c, 1);
+          g.fillCircle(sx, sy - h * 0.82, TW * 0.2);
+          g.fillStyle(0x2a2030, 0.85);
+          g.fillCircle(sx - 4, sy - h * 0.86, 1.8);
+          g.fillCircle(sx + 4, sy - h * 0.86, 1.8);
+        }
+        return;
+      }
+      case 'crate': {
+        this.prism(g, sx, sy - h * 0.5, h * 0.5, 0xd8a862, 0xb4864a, 0x946c38, 0.7);
+        g.lineStyle(1.5, 0x6e4e26, 0.8);
+        g.strokePoints([v(sx - TW * 0.35, sy - h * 0.5), v(sx, sy - h * 0.5 + TH * 0.35), v(sx, sy + TH * 0.35), v(sx - TW * 0.35, sy)], true);
+        return;
+      }
+      case 'track': {
+        // a runaway carriage, painted red with a gold stripe
+        this.prism(g, sx, sy - h * 0.6, h * 0.6, 0xe0584a, 0xb8443a, 0x94342c, 0.82);
+        g.lineStyle(2, 0xf2c24a, 0.9);
+        g.lineBetween(sx - TW * 0.41, sy - h * 0.3, sx, sy - h * 0.3 + TH * 0.41);
+        g.lineBetween(sx, sy - h * 0.3 + TH * 0.41, sx + TW * 0.41, sy - h * 0.3);
+        return;
+      }
+      default: {
+        // a coffin (and its lid), or anything else that stands in the way
+        this.prism(g, sx, sy - h * 0.45, h * 0.45, 0x9a6a46, 0x7a5032, 0x5e3c24, 0.72);
+        g.lineStyle(2, 0xe8d0a0, 0.7);
+        g.lineBetween(sx, sy - h * 0.45 - TH * 0.18, sx, sy - h * 0.45 + TH * 0.18);
+        g.lineBetween(sx - TW * 0.08, sy - h * 0.45 - TH * 0.06, sx + TW * 0.08, sy - h * 0.45 - TH * 0.06);
+      }
+    }
+  }
+
+  /** The Wonky Keep: a "?" on a tile a surprise could still change. */
+  private danger(sx: number, sy: number, depth: number) {
+    const g = this.add.graphics();
+    g.setDepth(depth);
+    g.lineStyle(2, 0xffc94d, 0.9);
+    g.strokePoints(
+      [new Phaser.Math.Vector2(sx, sy - TH * 0.3), new Phaser.Math.Vector2(sx + TW * 0.3, sy), new Phaser.Math.Vector2(sx, sy + TH * 0.3), new Phaser.Math.Vector2(sx - TW * 0.3, sy)],
+      true,
+    );
+    this.layer.add(g);
+    const q = this.add.text(sx, sy - 1, '?', { fontFamily: 'system-ui, sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffc94d' }).setOrigin(0.5).setResolution(this.pxRatio);
+    q.setDepth(depth);
+    this.layer.add(q);
+  }
+
   private diamond(g: Phaser.GameObjects.Graphics, sx: number, sy: number, color: number, scale = 1, alpha = 1) {
     const hw = (TW / 2) * scale;
     const hh = (TH / 2) * scale;
@@ -1161,6 +1318,13 @@ export class BoardScene extends Phaser.Scene {
       child.destroy();
     }
     const key = (x: number, y: number) => `${x},${y}`;
+    // The Wonky Keep: every tile a surprise that hasn't gone off yet could change wears a "?"
+    const danger = new Set<string>();
+    w.surprises?.forEach((s, i) => {
+      if (w.revealed?.[i]) return;
+      danger.add(key(s.x, s.y));
+      for (const side of s.sides) for (const c of side.set ?? []) danger.add(key(c.x, c.y));
+    });
     for (let y = 0; y < w.h; y++) {
       for (let x = 0; x < w.w; x++) {
         const t = w.tiles[y][x];
@@ -1275,6 +1439,8 @@ export class BoardScene extends Phaser.Scene {
               this.rim(g, sx, sy, C.door, 0.86);
             }
           }
+          if (t.type === 'prop') this.prop(g, sx, sy, t.prop, !!w.bonked?.[key(x, y)]);
+          if (danger.has(key(x, y)) && t.type !== 'prop') this.danger(sx, sy, (grid.rx + grid.ry) * 10 + 2);
           if (t.colour) {
             const col = { r: 0xe0605a, g: 0x6cc56c, b: 0x5b8ee6, y: 0xf2d24e }[t.colour];
             this.diamond(g, sx, sy, col, 0.55, 0.85);

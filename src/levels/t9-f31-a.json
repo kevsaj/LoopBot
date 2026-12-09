@@ -1,0 +1,111 @@
+{
+  "id": "t9-f31-a",
+  "title": "First Hedge",
+  "band": "maze",
+  "size": {
+    "w": 4,
+    "h": 3
+  },
+  "tiles": [
+    "#ee#",
+    "#..#",
+    "...."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 7
+  },
+  "reference": "repeat 2 { forward turn_left if surprise_is open { forward forward } turn_right }",
+  "hints": [
+    "One hedge is open and one has grown shut, and you only find out when you get there. Face a hedge and ask.",
+    "At each hedge: turn left, and if the surprise is open, go forward twice. Then turn back right. Repeat it twice.",
+    "repeat 2 { forward turn_left if surprise_is open { forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "PATCH: \"You slid down the giant's leg into a hedge maze. One way through is open. Ask before you walk into it.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ]
+}

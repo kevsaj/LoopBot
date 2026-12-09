@@ -1,0 +1,94 @@
+{
+  "id": "t9-f13",
+  "title": "Cow Car",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    ".q......",
+    "....q...",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat"
+  ],
+  "slots": {
+    "main": 8
+  },
+  "par": {
+    "commands": 6,
+    "steps": 11
+  },
+  "reference": "turn_right forward forward turn_left repeat 7 { forward }",
+  "hints": [
+    "Every crate here is a mystery. Plan a path that never needs one to be empty.",
+    "Drop to the bottom row early and stay on it.",
+    "turn_right forward forward turn_left repeat 7 { forward }"
+  ],
+  "story": {
+    "intro": "PATCH: \"The dining car is full of cows. They ordered the soup. Nobody knows why.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 1,
+      "y": 0,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 1,
+              "y": 0,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 4,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    }
+  ]
+}

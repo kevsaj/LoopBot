@@ -1,0 +1,75 @@
+{
+  "id": "t9-f05-noodle",
+  "title": "The Hug",
+  "band": "crypt",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    "...q..e",
+    "#.###.#",
+    "#._...#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "stretch"
+  ],
+  "slots": {
+    "main": 15
+  },
+  "par": {
+    "commands": 13,
+    "steps": 13
+  },
+  "reference": "forward turn_right forward forward turn_left stretch forward forward turn_left forward forward turn_right forward",
+  "hints": [
+    "The skeleton may wake up and wander off, or it may not. Don't count on it. The lower path has a gap.",
+    "Take the lower path: stretch over the gap, roll along, and come back up to the door.",
+    "forward turn_right forward forward turn_left stretch forward forward turn_left forward forward turn_right forward"
+  ],
+  "story": {
+    "intro": "NOODLE: \"That skeleton just wants a hug. Give him the hug. Or we can go over the gap. I'm stretchy.\"",
+    "outro": "VANTA: \"And that's the first ad break! Back in a moment with more DOOM.\""
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 0,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 3,
+              "y": 0,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

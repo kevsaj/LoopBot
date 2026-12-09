@@ -34,6 +34,9 @@ import { MAKER } from './maker/draft';
 import { hasPlus, initPurchases, onHintsGranted, towerUnlocked } from './store/purchases';
 import { t, useLang } from './i18n';
 import { localFloor } from './levels/localFloor';
+import { CHOICE_AFTER, DEFAULT_PATH, choiceDue, choose, keepFloors, loadKeepPath, newSeason, saveKeepPath } from './levels/keep';
+import type { KeepPath } from './levels/keep';
+import { ChoiceCard, KeepPathLine, PartnerPick } from './keep/KeepCards';
 import { OVERFLOW_ON } from './levels/towers';
 import { OverflowScreen, TerraceBanner } from './overflow/OverflowScreen';
 import { climbOn, earnsBrick, endClimb, loadOverflow, markCleared, overflowLevel, pruneOverflow, saveOverflow, skipFloor, startClimb } from './overflow';
@@ -79,7 +82,14 @@ export default function App() {
   const [index, setIndex] = useState(() => loadIndex(tower));
   // Floor names, hints and story in the player's language (ids and designs never change).
   const language = useLang();
-  const levels = useMemo(() => towerOf(tower).levels.map(localFloor), [tower, language]);
+  // The Wonky Keep (Tower 9): the floors depend on the partner and the cliffhanger choices.
+  const [keepPath, setKeepPathState] = useState<KeepPath | null>(loadKeepPath);
+  const setKeepPath = useCallback((p: KeepPath) => {
+    saveKeepPath(p);
+    setKeepPathState(p);
+  }, []);
+  const [choice, setChoice] = useState<{ at: number; then: () => void } | null>(null);
+  const levels = useMemo(() => (tower === 9 ? keepFloors(keepPath ?? DEFAULT_PATH) : towerOf(tower).levels).map(localFloor), [tower, language, keepPath]);
   /** Switch towers: each one opens on the floor you were on there. */
   const setTower = useCallback((n: number) => {
     setTowerState(n);
@@ -374,8 +384,11 @@ export default function App() {
   const safeIndex = isUnlocked(progress, ids, index) ? index : 0;
   const level = levels[safeIndex];
   /** Leaving a tower floor: play the band's story beat first if it's due. */
-  const leaveFloor = (next: () => void) => {
+  const leaveFloor = (after: () => void) => {
     const cleared = (progress.stars[level.id] ?? 0) > 0;
+    // The Wonky Keep: a cliffhanger choice follows the band's story call
+    const at = tower === 9 && cleared && keepPath ? choiceDue(safeIndex + 1, keepPath) : -1;
+    const next = at >= 0 ? () => setChoice({ at, then: after }) : after;
     // PATCH's first gift opens after Floor 3 (and after any story beat, though Floor 3 has none)
     const then = giftDue(tower, safeIndex + 1, cleared) ? () => setGift({ then: next }) : next;
     const due = interludeAfter(safeIndex + 1, cleared, undefined, tower);
@@ -408,8 +421,27 @@ export default function App() {
     setLocker(true);
     rewards.markAllSeen();
   };
+  const keepPending = tower === 9 && keepPath && screen === 'floor' ? CHOICE_AFTER.findIndex((c, i) => safeIndex + 1 > c && keepPath.choices.length === i) : -1;
   const overlays = (
     <>
+      {!choice && keepPending >= 0 && keepPath && (
+        // A cliffhanger that was skipped (the app closed before leaving the floor): asked on the way in
+        <ChoiceCard at={keepPending} onChoose={(c) => setKeepPath(choose(keepPath, c))} />
+      )}
+      {choice && keepPath && (
+        <ChoiceCard
+          at={choice.at}
+          onChoose={(c) => {
+            setKeepPath(choose(keepPath, c));
+            const then = choice.then;
+            setChoice(null);
+            then();
+          }}
+        />
+      )}
+      {tower === 9 && !keepPath && (screen === 'map' || screen === 'floor') && (
+        <PartnerPick season={1} onPick={(buddy) => setKeepPath({ ...DEFAULT_PATH, buddy })} onBack={() => setTower(1)} />
+      )}
       {archive && <DailyArchive daily={daily} onPlay={(date, boss) => openDaily('map', date, boss)} onClose={() => setArchive(false)} />}
       {beat && (
         <Interlude
@@ -540,6 +572,18 @@ export default function App() {
           drops={drops}
           onDrops={setDrops}
           onDropSeen={seeDrop}
+          extra={
+            tower === 9 && keepPath ? (
+              <KeepPathLine
+                path={keepPath}
+                finished={(progress.stars[levels[49]?.id] ?? 0) > 0}
+                onNewSeason={() => {
+                  setKeepPath(newSeason(keepPath));
+                  setIndex(0);
+                }}
+              />
+            ) : undefined
+          }
         />
         {settings && <SettingsSheet progress={progress} setProgress={setProgress} onClose={() => setSettings(false)} />}
         {whyStop && !beat && <ExitCard floor={whyStop.floor} floorTitle={whyStop.title} onDone={closeWhyStop} />}

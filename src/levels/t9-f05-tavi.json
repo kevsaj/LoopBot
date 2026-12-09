@@ -1,0 +1,75 @@
+{
+  "id": "t9-f05-tavi",
+  "title": "The Hug",
+  "band": "crypt",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    "...q..e",
+    "#.###.#",
+    "#.k...#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "bonk"
+  ],
+  "slots": {
+    "main": 17
+  },
+  "par": {
+    "commands": 15,
+    "steps": 15
+  },
+  "reference": "forward turn_right forward forward turn_left bonk forward forward forward forward turn_left forward forward turn_right forward",
+  "hints": [
+    "The skeleton may wake up and wander off, or it may not. Don't count on it. The lower path has a cardboard cutout in the way.",
+    "Take the lower path: bonk the cutout, roll along, and come back up to the door.",
+    "forward turn_right forward forward turn_left bonk forward forward forward forward turn_left forward forward turn_right forward"
+  ],
+  "story": {
+    "intro": "TAVI: \"A SKELETON! Stand back, LoopBot. I will defeat it with... a hug? It wants a hug. Fine. But I'm bonking that cutout.\"",
+    "outro": "VANTA: \"And that's the first ad break! Back in a moment with more DOOM.\""
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 0,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 3,
+              "y": 0,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "t9-f27-tavi",
+  "title": "Marshmallow Slide",
+  "band": "mountain",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    ".......",
+    "..k..k.",
+    "......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2",
+    "bonk"
+  ],
+  "slots": {
+    "main": 10,
+    "F1": 4
+  },
+  "par": {
+    "commands": 11,
+    "steps": 13
+  },
+  "reference": "F1 bonk forward turn_left F1 forward turn_left F1 def F1 { forward forward turn_right }",
+  "hints": [
+    "A boulder can land on the top row and the bottom row has a trapdoor. The middle row has snowmen to bonk.",
+    "Step down to the middle row and bonk your way along it.",
+    "F1 bonk forward turn_left F1 forward turn_left F1 def F1 { forward forward turn_right }"
+  ],
+  "story": {
+    "intro": "TAVI: \"MARSHMALLOWS. An avalanche of MARSHMALLOWS. Don't eat them, LoopBot. Okay, one.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "trapdoor",
+      "on": true,
+      "sides": [
+        {
+          "name": "solid"
+        },
+        {
+          "name": "pit",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "_"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "kind": "boulder",
+      "at": 3,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 3,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

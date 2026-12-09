@@ -1,0 +1,219 @@
+{
+  "id": "t9-f44",
+  "title": "Hedge on a Train",
+  "band": "finale",
+  "size": {
+    "w": 5,
+    "h": 5
+  },
+  "tiles": [
+    "#eee#",
+    "#...#",
+    ".....",
+    "#...#",
+    "#eee#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 14,
+    "F1": 4
+  },
+  "par": {
+    "commands": 12,
+    "steps": 16
+  },
+  "reference": "repeat 3 { forward turn_left if surprise_is open { forward forward } turn_left turn_left if surprise_is open { forward forward } turn_left }",
+  "hints": [
+    "Hedges grew inside the carriages, above and below the aisle. Only one is open.",
+    "At each spot: look left and go if it is open, then turn round, look and go if it is open, then face along the aisle again.",
+    "repeat 3 { forward turn_left if surprise_is open { forward forward } turn_left turn_left if surprise_is open { forward forward } turn_left }"
+  ],
+  "story": {
+    "intro": "PATCH: \"Somebody planted the maze inside the train. VANTA calls it a crossover. I call it gardening.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ]
+  ]
+}

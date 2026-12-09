@@ -254,16 +254,38 @@ const SENSOR_LABEL: Record<string, string> = {
   heat_ahead: msg('heat ahead'),
   facing_north: msg('facing north'),
 };
+/**
+ * The Wonky Keep (CR-SURPRISE): the ways a surprise can go, in words. Floors name their sides with
+ * these, so surprise_is("open") reads "surprise went open" in the blocks, in any language.
+ */
+export const SURPRISE_WORDS: Record<string, string> = {
+  left: msg('left'),
+  right: msg('right'),
+  open: msg('open'),
+  shut: msg('shut'),
+  solid: msg('solid'),
+  pit: msg('pit'),
+  empty: msg('empty'),
+  cows: msg('cows'),
+  near: msg('near'),
+  far: msg('far'),
+  holds: msg('holds'),
+  crumbles: msg('crumbles'),
+  asleep: msg('asleep'),
+  awake: msg('awake'),
+};
 /** A condition in words: "wall ahead", "not on red". */
 export function condLabel(c: Condition): string {
   const colour = COLOUR_NAMES[c.colour ?? ''];
   const s =
     c.sensor === 'tile_is'
       ? t('on {glyph} {colour}', { glyph: COLOUR_GLYPH[c.colour ?? ''] ?? '', colour: colour ? t(colour) : (c.colour ?? '') })
-      : t(SENSOR_LABEL[c.sensor]);
+      : c.sensor === 'surprise_is'
+        ? t('surprise went {way}', { way: SURPRISE_WORDS[c.value ?? ''] ? t(SURPRISE_WORDS[c.value ?? '']) : (c.value ?? '') })
+        : t(SENSOR_LABEL[c.sensor]);
   return c.not ? t('not {condition}', { condition: s }) : s;
 }
-const sameCond = (a: Condition, b: Condition) => a.sensor === b.sensor && (a.colour ?? '') === (b.colour ?? '');
+const sameCond = (a: Condition, b: Condition) => a.sensor === b.sensor && (a.colour ?? '') === (b.colour ?? '') && (a.value ?? '') === (b.value ?? '');
 
 /** The question on an if or while header: tap "not" to flip it, tap the sensor to try the next one. */
 function CondPicker({ cond, options, onChange }: { cond: Condition; options: Condition[]; onChange(c: Condition): void }) {

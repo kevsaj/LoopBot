@@ -1,0 +1,140 @@
+{
+  "id": "t9-f33",
+  "title": "Ticklish Topiary",
+  "band": "maze",
+  "size": {
+    "w": 3,
+    "h": 5
+  },
+  "tiles": [
+    ".##",
+    ".qe",
+    ".qe",
+    ".qe",
+    "###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "south"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 10
+  },
+  "reference": "repeat 3 { forward turn_left if surprise_is awake { forward forward } turn_right }",
+  "hints": [
+    "Three topiary monsters. Two are asleep and stay put. One wakes up, giggles and wanders off.",
+    "At each one: turn left, and if it is awake, go forward twice. Turn back right. Repeat three times.",
+    "repeat 3 { forward turn_left if surprise_is awake { forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "PATCH: \"The topiary monsters are ticklish. One of them always wakes up. Which one? Ask it.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 3,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ]
+}

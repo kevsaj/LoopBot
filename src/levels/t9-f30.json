@@ -1,0 +1,107 @@
+{
+  "id": "t9-f30",
+  "title": "The Peak",
+  "band": "mountain",
+  "size": {
+    "w": 7,
+    "h": 5
+  },
+  "tiles": [
+    ".......",
+    ".#.#.#.",
+    "...q...",
+    ".#.#.#.",
+    "......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 7,
+    "F1": 3,
+    "F2": 3
+  },
+  "par": {
+    "commands": 9,
+    "steps": 12
+  },
+  "reference": "F1 turn_right F2 turn_left F2 def F1 { forward forward } def F2 { F1 F1 }",
+  "hints": [
+    "The peak sneezes a boulder onto the left side or the right side, and a sleepy snowman sits in the middle.",
+    "Two steps along, then straight down the third column and along the bottom. F1 is two steps; F2 is F1 twice.",
+    "F1 turn_right F2 turn_left F2 def F1 { forward forward } def F2 { F1 F1 }"
+  ],
+  "story": {
+    "intro": "VANTA: \"The peak! The summit! The... is this mountain breathing?\"",
+    "outro": "PATCH: \"That wasn't a mountain. That was a giant's knee. And the giant is lost in a hedge maze.\""
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "kind": "boulder",
+      "at": 3,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 0,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 6,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

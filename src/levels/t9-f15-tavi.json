@@ -1,0 +1,83 @@
+{
+  "id": "t9-f15-tavi",
+  "title": "Roof Run",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 2
+  },
+  "tiles": [
+    ".k.k.k..",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "bonk"
+  ],
+  "slots": {
+    "main": 12
+  },
+  "par": {
+    "commands": 10,
+    "steps": 15
+  },
+  "reference": "turn_left forward turn_right repeat 3 { bonk forward forward } forward turn_right forward",
+  "hints": [
+    "On step 3 a tunnel sign drops onto the walkway, in one of two places. The roof is safe, but it has signal posts.",
+    "Climb up to the roof and bonk your way along: repeat bonk, forward, forward.",
+    "turn_left forward turn_right repeat 3 { bonk forward forward } forward turn_right forward"
+  ],
+  "story": {
+    "intro": "TAVI: \"We're on the ROOF of a MOVING TRAIN. This is the best day of my life. Duck for tunnels!\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "boulder",
+      "at": 2,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

@@ -3,7 +3,7 @@ import { FAST_DAYS, SLOW_DAYS, dropVisible, freshDrops, nextInLine, noteVisit, p
 import type { DropState } from './packDrops';
 import type { PackId } from './packs';
 
-const ALL: PackId[] = ['heatwave', 'twist', 'dockyard', 'twinspires', 'fractal', 'precinct404', 'overflow'];
+const ALL: PackId[] = ['heatwave', 'twist', 'dockyard', 'twinspires', 'fractal', 'precinct404', 'misadventure', 'overflow'];
 const day0 = new Date(2026, 11, 1, 15, 30);
 const at = (days: number, hour = 15) => new Date(2026, 11, 1 + days, hour, 30);
 
@@ -63,10 +63,10 @@ describe('tower pack schedule', () => {
   });
 
   it('keeps a steady 2-week rhythm for a daily player, in store order, ending with Overflow', () => {
-    const days = Array.from({ length: FAST_DAYS * 7 + 1 }, (_, i) => i);
+    const days = Array.from({ length: FAST_DAYS * 8 + 1 }, (_, i) => i);
     const { arrived } = play(days);
-    expect(arrived.map((a) => a.pack)).toEqual(['twist', 'dockyard', 'twinspires', 'fractal', 'precinct404', 'overflow']);
-    expect(arrived.map((a) => a.day)).toEqual([14, 28, 42, 56, 70, 84]);
+    expect(arrived.map((a) => a.pack)).toEqual(['twist', 'dockyard', 'twinspires', 'fractal', 'precinct404', 'misadventure', 'overflow']);
+    expect(arrived.map((a) => a.day)).toEqual([14, 28, 42, 56, 70, 84, 98]);
   });
 
   it('skips packs the player owns, and stops once there is nothing left', () => {

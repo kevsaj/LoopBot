@@ -23,6 +23,7 @@ export type Theme =
   | 'atrium' | 'skybridge' | 'batik' | 'mirror' | 'twintops'
   | 'tessera' | 'fernhall' | 'cloister' | 'nautilus' | 'canopy'
   | 'frontdesk' | 'evidence' | 'briefing' | 'cells' | 'watchtower'
+  | 'crypt' | 'train' | 'mountain' | 'maze' | 'finale'
   | 'brickyard' | 'lapisgate' | 'gardens' | 'starstair' | 'cloudtop';
 
 interface Recipe {
@@ -476,6 +477,57 @@ const RECIPES: Record<Theme, Recipe> = {
     kick: 'x...x...x...x...', snare: '....x.......x..x', hat: 'xxxxxxxxxxxxxxxx',
     seed: 277,
   },
+  // Tower 9, Misadventure (the Wonky Keep, VANTA's show "Totally Doomed!"). Floors 1-10: the
+  // Crypt, a spooky-silly organ waltz feel, slow minor chords with a hiccuping arp.
+  crypt: {
+    bpm: 88, root: 38, mode: AEOLIAN, chords: [0, 5, 3, 4], sevenths: true,
+    pad: { wave: 'sawtooth', cutoff: 900, gain: 0.04 },
+    bass: 'x.....o.....x...', bassWave: 'triangle',
+    arp: '0.2.4.....2.4...', arpWave: 'square',
+    lead: { wave: 'triangle', density: 0.34, gain: 0.045 },
+    kick: 'x.....x.........', snare: '........x.......', hat: '....x.......x...',
+    seed: 313,
+  },
+  // Floors 11-20: the Train, a bouncy banjo-ish pluck over a chugging rhythm.
+  train: {
+    bpm: 128, root: 43, mode: MIXOLYDIAN, chords: [0, 3, 0, 4], sevenths: false,
+    pad: { wave: 'triangle', cutoff: 1400, gain: 0.03 },
+    bass: 'x.o.x.o.x.o.x.o.', bassWave: 'triangle',
+    arp: '0202420202024202', arpWave: 'square',
+    lead: { wave: 'square', density: 0.4, gain: 0.025 },
+    kick: 'x...x...x...x...', snare: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx',
+    seed: 317,
+  },
+  // Floors 21-30: the Mountain, a whistled tune over wide open chords and a slow stomp.
+  mountain: {
+    bpm: 96, root: 41, mode: PENTATONIC, chords: [0, 3, 4, 0], sevenths: false,
+    pad: { wave: 'sine', cutoff: 1600, gain: 0.045 },
+    bass: 'x.......x...o...', bassWave: 'sine',
+    arp: '0...2...3...4...', arpWave: 'sine',
+    lead: { wave: 'sine', density: 0.42, gain: 0.055 },
+    kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.',
+    seed: 331,
+  },
+  // Floors 31-40: the Hedge Maze, plucked strings that turn corners, curious and a bit lost.
+  maze: {
+    bpm: 108, root: 45, mode: DORIAN, chords: [0, 3, 6, 4], sevenths: true,
+    pad: { wave: 'triangle', cutoff: 1300, gain: 0.035 },
+    bass: 'x..x..o.x..x..o.', bassWave: 'triangle',
+    arp: '0.1.2.3.4.3.2.1.', arpWave: 'triangle',
+    lead: { wave: 'triangle', density: 0.38, gain: 0.045 },
+    kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.',
+    seed: 337,
+  },
+  // Floors 41-50: the Finale, everything at once, a game-show fanfare that keeps going.
+  finale: {
+    bpm: 136, root: 46, mode: IONIAN, chords: [0, 4, 5, 3], sevenths: false,
+    pad: { wave: 'sawtooth', cutoff: 2100, gain: 0.03 },
+    bass: 'x.xox.x.x.xox.h.', bassWave: 'sawtooth',
+    arp: '0240240302402403', arpWave: 'square',
+    lead: { wave: 'square', density: 0.5, gain: 0.025 },
+    kick: 'x...x...x...x...', snare: '....x.......x.xx', hat: 'xxxxxxxxxxxxxxxx',
+    seed: 347,
+  },
   // Overflow, the endless climb up the tower of Babel. Floors 1-10: the Brickyard, a hand-drum
   // groove and a plucked lute line in the old double harmonic scale, workers laying bricks.
   brickyard: {
@@ -548,6 +600,7 @@ export function themeForFloor(n: number, tower = 1): Theme {
   if (tower === 6) return (['atrium', 'skybridge', 'batik', 'mirror', 'twintops'] as const)[Math.min(4, Math.floor((n - 1) / 10))];
   if (tower === 7) return (['tessera', 'fernhall', 'cloister', 'nautilus', 'canopy'] as const)[Math.min(4, Math.floor((n - 1) / 10))];
   if (tower === 8) return (['frontdesk', 'evidence', 'briefing', 'cells', 'watchtower'] as const)[Math.min(4, Math.floor((n - 1) / 10))];
+  if (tower === 9) return (['crypt', 'train', 'mountain', 'maze', 'finale'] as const)[Math.min(4, Math.floor((n - 1) / 10))];
   if (n <= 10) return 'lobby';
   if (n <= 20) return 'maintenance';
   if (n <= 30) return 'workshop';

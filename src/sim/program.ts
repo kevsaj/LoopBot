@@ -65,6 +65,8 @@ export function parseReference(ref: string): Program {
     if (!(SENSORS as readonly string[]).includes(sensor)) throw new Error(`unknown sensor ${sensor} in reference: ${ref}`);
     const cond: Condition = { sensor };
     if (sensor === 'tile_is') cond.colour = words[i++] as Colour;
+    // The Wonky Keep: "surprise_is open" names the side
+    if (sensor === 'surprise_is') cond.value = words[i++];
     if (not) cond.not = true;
     return cond;
   };
@@ -124,7 +126,7 @@ export function parseReference(ref: string): Program {
 }
 
 function condText(c: Condition): string {
-  const s = c.sensor === 'tile_is' ? `tile_is("${c.colour}")` : `${c.sensor}()`;
+  const s = c.sensor === 'tile_is' ? `tile_is("${c.colour}")` : c.sensor === 'surprise_is' ? `surprise_is("${c.value ?? ''}")` : `${c.sensor}()`;
   return c.not ? `not ${s}` : s;
 }
 

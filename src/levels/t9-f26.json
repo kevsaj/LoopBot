@@ -1,0 +1,86 @@
+{
+  "id": "t9-f26",
+  "title": "Bug Hunt: Goat Trouble",
+  "band": "mountain",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    "........",
+    "........",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 3,
+    "F2": 2
+  },
+  "par": {
+    "commands": 9,
+    "steps": 11
+  },
+  "reference": "forward turn_right F1 turn_left F1 F1 F1 def F1 { forward forward }",
+  "hints": [
+    "On step 4 the goat head-butts a rock onto the top row or the middle row. The old program only works when it lands in the middle.",
+    "Go down to the bottom row first, then walk it with F1.",
+    "forward turn_right F1 turn_left F1 F1 F1 def F1 { forward forward }"
+  ],
+  "story": {
+    "intro": "PATCH: \"A goat is head-butting rocks at the camera. Your program works... sometimes.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 4,
+      "y": 0,
+      "kind": "boulder",
+      "at": 4,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 4,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "starter": "F2 forward forward forward turn_right forward forward def F1 { forward forward } def F2 { F1 F1 }"
+}

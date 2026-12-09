@@ -1,0 +1,80 @@
+{
+  "id": "t9-f01",
+  "title": "Pilot Episode",
+  "band": "crypt",
+  "size": {
+    "w": 5,
+    "h": 3
+  },
+  "tiles": [
+    ".....",
+    "#.q..",
+    "####e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate"
+  ],
+  "slots": {
+    "main": 9
+  },
+  "par": {
+    "commands": 7,
+    "steps": 7
+  },
+  "reference": "forward forward forward forward turn_right forward forward",
+  "hints": [
+    "Down the steps to the end of the row, then down to the door. The rattling coffin is just for show.",
+    "Forward four times, turn right, forward twice.",
+    "forward forward forward forward turn_right forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"Welcome to TOTALLY DOOMED! I roll the dice, you get the surprises. Episode one. Action!\"",
+    "outro": "PATCH: \"See that chip strip? Every way the dice could roll, and you survived them all. Keep it that way.\""
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

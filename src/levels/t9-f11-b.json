@@ -1,0 +1,94 @@
+{
+  "id": "t9-f11-b",
+  "title": "Stowaway",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    "........",
+    "...q..q.",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat"
+  ],
+  "slots": {
+    "main": 7
+  },
+  "par": {
+    "commands": 5,
+    "steps": 10
+  },
+  "reference": "turn_right forward turn_left repeat 7 { forward }",
+  "hints": [
+    "Two suitcases in the middle row: each one is empty or full of cows.",
+    "Drop to the bottom row and walk it to the door.",
+    "turn_right forward turn_left repeat 7 { forward }"
+  ],
+  "story": {
+    "intro": "PATCH: \"You snuck into the luggage car. Very sneaky. The suitcases are mooing.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 6,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    }
+  ]
+}

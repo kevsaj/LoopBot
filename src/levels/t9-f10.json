@@ -1,0 +1,103 @@
+{
+  "id": "t9-f10",
+  "title": "The Crypt Keeper's Birthday",
+  "band": "crypt",
+  "size": {
+    "w": 7,
+    "h": 5
+  },
+  "tiles": [
+    "....#.e",
+    "..q.#..",
+    ".......",
+    "....#..",
+    "......."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate"
+  ],
+  "slots": {
+    "main": 19
+  },
+  "par": {
+    "commands": 17,
+    "steps": 17
+  },
+  "reference": "forward turn_right forward forward forward forward turn_left forward forward forward forward forward turn_left forward forward forward forward",
+  "hints": [
+    "A coffin and a trapdoor guarding the way through the wall. Every combination has to work.",
+    "Keep clear of both lid tiles, and cross the wall on the bottom row, not over the trapdoor.",
+    "forward turn_right forward forward forward forward turn_left forward forward forward forward forward turn_left forward forward forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"It's the Crypt Keeper's birthday! Everything goes wrong at once. That's my present to YOU.\"",
+    "outro": "PATCH: \"The coffin was a ticket booth all along. Where is that ticket for?\""
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "kind": "trapdoor",
+      "on": true,
+      "sides": [
+        {
+          "name": "solid"
+        },
+        {
+          "name": "pit",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "_"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

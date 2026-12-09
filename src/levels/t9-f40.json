@@ -1,0 +1,89 @@
+{
+  "id": "t9-f40",
+  "title": "Exit Through the Gift Shop",
+  "band": "maze",
+  "size": {
+    "w": 7,
+    "h": 4
+  },
+  "tiles": [
+    ".......",
+    "###.###",
+    "###.###",
+    "###.###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 3,
+    "facing": "north"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 7
+  },
+  "reference": "while not wall_ahead { forward } if surprise_is left { turn_left } else { turn_right } while not wall_ahead { forward }",
+  "hints": [
+    "The giant stomps, and the exit lands at the left end or the right end of the top corridor.",
+    "Walk up while there is no wall. Turn the way the surprise went. Walk again while there is no wall.",
+    "while not wall_ahead { forward } if surprise_is left { turn_left } else { turn_right } while not wall_ahead { forward }"
+  ],
+  "story": {
+    "intro": "VANTA: \"The giant is OUT! He's stepping on my STUDIO! Keep filming!\"",
+    "outro": "PATCH: \"VANTA's studio is in pieces and the cameras are still rolling. We'll be right back after this.\""
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 0,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

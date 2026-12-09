@@ -52,12 +52,31 @@ function heightNote(diff: number): string {
   return diff > 0 ? tn(diff, '{n} step up', '{n} steps up') : tn(-diff, '{n} step down', '{n} steps down');
 }
 
+/** The Wonky Keep: a surprise that hasn't gone off yet could change this tile. */
+function surpriseCould(w: World, p: Pos): boolean {
+  return !!w.surprises?.some((s, i) => !w.revealed?.[i] && ((s.x === p.x && s.y === p.y) || s.sides.some((d) => d.set?.some((c) => c.x === p.x && c.y === p.y))));
+}
+
+/** What each Wonky Keep prop is called. */
+const PROP_WORDS: Record<string, string> = {
+  coffin: msg('a coffin'),
+  trapdoor: msg('a fallen trapdoor'),
+  track: msg('a runaway carriage'),
+  crate: msg('a crate full of cows'),
+  boulder: msg('a boulder'),
+  ledge: msg('a heap of fallen snow'),
+  hedge: msg('a hedge'),
+  topiary: msg('a topiary monster'),
+  cutout: msg('a cardboard cutout'),
+};
+
 /** Is this an ordinary floor tile, nothing to say about it beyond "floor"? */
 function plain(w: World, p: Pos): boolean {
   if (!inBounds(w, p)) return false;
   const tile = w.tiles[p.y][p.x];
   if (tile.type !== 'floor' || tile.colour) return false;
   if (w.boxes[p.y][p.x] > 0) return false;
+  if (surpriseCould(w, p)) return false;
   if (w.targets.some((g) => g.x === p.x && g.y === p.y)) return false;
   if (w.twin && w.twin.x === p.x && w.twin.y === p.y) return false;
   if (w.bot.x === p.x && w.bot.y === p.y) return false;
@@ -101,10 +120,17 @@ export function tileWords(w: World, p: Pos, fromHeight: number, from: Bot = w.bo
     case 'mosaic':
       base = w.lit[k] ? t('a lit mosaic') : t('a dark mosaic');
       break;
+    case 'prop':
+      if (tile.prop === 'cutout' && w.bonked?.[k]) {
+        base = t('a cardboard cutout, knocked flat');
+        break;
+      }
+      return t(PROP_WORDS[tile.prop ?? 'coffin'] ?? PROP_WORDS.coffin);
     default:
       base = tile.colour ? t(COLOUR_TILE[tile.colour]) : t('floor');
   }
   const extra: string[] = [];
+  if (surpriseCould(w, p)) extra.push(t('a surprise could change it'));
   if (w.bot !== from && w.bot.x === p.x && w.bot.y === p.y) extra.push(t('LoopBot is there'));
   if (w.twin && w.twin !== from && w.twin.x === p.x && w.twin.y === p.y) extra.push(w.partner ? t('{name} is there', { name: w.partner }) : t('Echo is there'));
   const target = w.targets.find((g) => g.x === p.x && g.y === p.y);

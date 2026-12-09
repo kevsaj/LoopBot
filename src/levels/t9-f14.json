@@ -1,0 +1,81 @@
+{
+  "id": "t9-f14",
+  "title": "Junction",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    "....#...",
+    ".......e",
+    "........"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat"
+  ],
+  "slots": {
+    "main": 8
+  },
+  "par": {
+    "commands": 6,
+    "steps": 12
+  },
+  "reference": "turn_right forward repeat 2 { turn_left repeat 7 { forward } }",
+  "hints": [
+    "When you reach the switch, a carriage rolls onto one of two tiles just past it.",
+    "Go round the bottom: neither carriage tile is on that path.",
+    "turn_right forward repeat 2 { turn_left repeat 7 { forward } }"
+  ],
+  "story": {
+    "intro": "VANTA: \"Left track or right track? I'll flip a coin. I have no coin. DICE!\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 3,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

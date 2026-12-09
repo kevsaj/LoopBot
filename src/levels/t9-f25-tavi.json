@@ -1,0 +1,79 @@
+{
+  "id": "t9-f25-tavi",
+  "title": "Plot Twist",
+  "band": "mountain",
+  "size": {
+    "w": 5,
+    "h": 3
+  },
+  "tiles": [
+    "....s",
+    "e###k",
+    "....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "all_switches_on",
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2",
+    "bonk"
+  ],
+  "slots": {
+    "main": 13,
+    "F1": 3
+  },
+  "par": {
+    "commands": 13,
+    "steps": 16
+  },
+  "reference": "F1 F1 turn_right activate bonk F1 turn_right F1 F1 turn_right forward def F1 { forward forward }",
+  "hints": [
+    "Plot twist: the snow ledge on the top row might crumble once you cross it. You can't count on crossing it twice.",
+    "After the switch, don't go back. Bonk the snowman below it and come home along the bottom row.",
+    "F1 F1 turn_right activate bonk F1 turn_right F1 F1 turn_right forward def F1 { forward forward }"
+  ],
+  "story": {
+    "intro": "VANTA: \"PLOT TWIST! Snow ledges crumble now. Maybe. Hit the switch and get home.\" TAVI: \"I love twists. I hate this one.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 0,
+      "kind": "ledge",
+      "sides": [
+        {
+          "name": "holds"
+        },
+        {
+          "name": "crumbles",
+          "set": [
+            {
+              "x": 2,
+              "y": 0,
+              "t": "t"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

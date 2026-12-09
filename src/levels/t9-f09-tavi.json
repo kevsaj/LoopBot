@@ -1,0 +1,83 @@
+{
+  "id": "t9-f09-tavi",
+  "title": "Organ Solo",
+  "band": "crypt",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "tiles": [
+    "......",
+    ".k....",
+    ".....e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "bonk"
+  ],
+  "slots": {
+    "main": 13
+  },
+  "par": {
+    "commands": 11,
+    "steps": 11
+  },
+  "reference": "turn_left forward turn_right forward forward forward forward forward turn_right forward forward",
+  "hints": [
+    "On step 4 the organ shakes a pipe loose onto one of two tiles.",
+    "Bonk the cutout first, and be past that column before step 4.",
+    "turn_left forward turn_right forward forward forward forward forward turn_right forward forward"
+  ],
+  "story": {
+    "intro": "TAVI: \"The organ is playing my theme song! Dun dun DUNNN. Wait, is the ceiling supposed to shake?\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 4,
+      "y": 1,
+      "kind": "boulder",
+      "at": 4,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 4,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

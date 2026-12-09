@@ -66,7 +66,7 @@ describe('Colourful mode', () => {
   it('leaves paid looks alone: pack buy buttons and Overflow keep their own colours', () => {
     expect(css).toMatch(/:root\.colourful \.pack-sheet \.pill\.plus-buy \{[^}]*var\(--pack-buy/);
     expect(css).toContain(':root.colourful .ovf-hub {');
-    for (const pack of ['heatwave', 'twist', 'dockyard', 'twinspires', 'fractal', 'precinct']) {
+    for (const pack of ['heatwave', 'twist', 'dockyard', 'twinspires', 'fractal', 'precinct', 'misadventure']) {
       const packCss = readFileSync(new URL(`./${pack}.css`, import.meta.url), 'utf8');
       expect(packCss, pack).toContain('--pack-buy:');
       expect(packCss, pack).not.toMatch(/\.pill\.plus-buy \{/);

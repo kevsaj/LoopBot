@@ -5,14 +5,40 @@ import { useEffect, useState } from 'react';
 import { fx } from '../audio/feedback';
 import { reducedMotion } from '../a11y/motion';
 
-const SPEAKER = /^(PATCH|VANTA|DASH|BULWARK|LEDGER|ROOK)\b\s*:?\s*/;
+const SPEAKER = /^(PATCH|VANTA|DASH|BULWARK|LEDGER|ROOK|TAVI|NOODLE)\b\s*:?\s*/;
 
 /**
  * Tiny in-house portraits: PATCH is an old radio terminal, VANTA a single red eye on a PA screen.
  * Precinct 404's squad: DASH in a blue cap, BULWARK broad and green, LEDGER grey with a red badge,
- * ROOK behind a dark visor.
+ * ROOK behind a dark visor. The Wonky Keep's partners: TAVI, a kid knight in a saucepan helmet,
+ * and NOODLE, a pink axolotl with frilly gills.
  */
 export function Portrait({ who }: { who: string }) {
+  if (who === 'TAVI') {
+    return (
+      <svg className="portrait" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="4" y="11" width="8" height="5" rx="1.5" fill="#3a7ae0" />
+        <circle cx="8" cy="8.6" r="3.6" fill="#f2c8a0" />
+        <circle cx="6.6" cy="8.8" r="0.7" fill="#2a2030" />
+        <circle cx="9.4" cy="8.8" r="0.7" fill="#2a2030" />
+        <path d="M6.8 10.4q1.2 0.8 2.4 0" stroke="#2a2030" strokeWidth="0.6" fill="none" />
+        <path d="M3.4 6.4h9.2v-1.6a4.6 3 0 0 0-9.2 0z" fill="#b8c0cc" stroke="#6c7480" strokeWidth="0.6" />
+        <rect x="12.4" y="5.2" width="3.4" height="1.1" rx="0.5" fill="#2a2a32" />
+      </svg>
+    );
+  }
+  if (who === 'NOODLE') {
+    return (
+      <svg className="portrait" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2.6 5.2l-1.8-1.4M2.4 7.4l-2-0.2M2.8 9.4l-1.8 1M13.4 5.2l1.8-1.4M13.6 7.4l2-0.2M13.2 9.4l1.8 1" stroke="#ff6aa8" strokeWidth="1.3" strokeLinecap="round" />
+        <ellipse cx="8" cy="8" rx="5.6" ry="4.6" fill="#ffb4d0" />
+        <ellipse cx="8" cy="13.6" rx="3.6" ry="2.4" fill="#ffb4d0" />
+        <circle cx="5.8" cy="7.4" r="0.9" fill="#2a2030" />
+        <circle cx="10.2" cy="7.4" r="0.9" fill="#2a2030" />
+        <path d="M6.2 9.6q1.8 1.2 3.6 0" stroke="#2a2030" strokeWidth="0.6" fill="none" />
+      </svg>
+    );
+  }
   if (who === 'DASH' || who === 'LEDGER') {
     const body = who === 'DASH' ? '#4a7ae8' : '#6c7180';
     const cap = who === 'DASH' ? '#1c2c58' : '#23252c';

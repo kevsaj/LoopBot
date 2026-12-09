@@ -1,0 +1,91 @@
+{
+  "id": "t9-f42",
+  "title": "Bug Hunt: Blooper Reel",
+  "band": "finale",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    ".......",
+    "###.###",
+    "###.###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 2,
+    "facing": "north"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 10,
+    "F1": 4
+  },
+  "par": {
+    "commands": 8,
+    "steps": 6
+  },
+  "reference": "forward forward if surprise_is left { turn_left } else { turn_right } forward forward forward",
+  "hints": [
+    "The blooper: the program only knows what to do when the exit goes left.",
+    "Add the missing case with else. Turn left or right, then walk three steps either way.",
+    "forward forward if surprise_is left { turn_left } else { turn_right } forward forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"Roll the bloopers! Here's one where the robot forgot about the other way.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 0,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "starter": "forward forward if surprise_is left { turn_left forward forward forward }"
+}

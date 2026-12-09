@@ -4,15 +4,17 @@
 // Setup (once, in Kevin's accounts):
 //  - App Store Connect: non-consumable in-app purchases `loopbot_plus`, `loopbot_pack_heatwave`,
 //    `loopbot_pack_twist`, `loopbot_pack_dockyard`, `loopbot_pack_twinspires`,
-//    `loopbot_pack_fractal`, `loopbot_pack_precinct404`, `loopbot_overflow` and
+//    `loopbot_pack_fractal`, `loopbot_pack_precinct404`, `loopbot_pack_misadventure` ($3.99),
+//    `loopbot_overflow` and
 //    `loopbot_skyline_pass`, and two consumables,
 //    `loopbot_hints_10` and `loopbot_hints_40`.
-//  - Play Console: one-time products with the same ten ids.
+//  - Play Console: one-time products with the same eleven ids.
 //  - RevenueCat: entitlement `plus` with `loopbot_plus` attached, entitlement `heatwave` with
 //    `loopbot_pack_heatwave` attached, entitlement `twist` with `loopbot_pack_twist` attached,
 //    entitlement `dockyard` with `loopbot_pack_dockyard` attached, entitlement `twinspires` with
 //    `loopbot_pack_twinspires` attached, entitlement `fractal` with `loopbot_pack_fractal`
 //    attached, entitlement `precinct404` with `loopbot_pack_precinct404` attached, entitlement
+//    `misadventure` with `loopbot_pack_misadventure` attached, entitlement
 //    `overflow` with `loopbot_overflow` attached, entitlement `skyline` with
 //    `loopbot_skyline_pass` attached (see store/skyline.ts; the app reads `skyline` as owning
 //    everything, so the pass needs attaching to nothing else) (see

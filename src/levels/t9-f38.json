@@ -1,0 +1,170 @@
+{
+  "id": "t9-f38",
+  "title": "Bug Hunt: Giant's Shoelace",
+  "band": "maze",
+  "size": {
+    "w": 4,
+    "h": 5
+  },
+  "tiles": [
+    "#ee#",
+    "#..#",
+    "....",
+    "#..#",
+    "#ee#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 14,
+    "F1": 4
+  },
+  "par": {
+    "commands": 12,
+    "steps": 11
+  },
+  "reference": "repeat 2 { forward turn_left if surprise_is open { forward forward } turn_right turn_right if surprise_is open { forward forward } turn_left }",
+  "hints": [
+    "After checking both sides, the program ends up facing the wrong way.",
+    "The last turn should point LoopBot back along the path: turn left, not right.",
+    "repeat 2 { forward turn_left if surprise_is open { forward forward } turn_right turn_right if surprise_is open { forward forward } turn_left }"
+  ],
+  "story": {
+    "intro": "PATCH: \"The giant tied the maze in a knot. Hedges above and below. Your program checks both, then gets lost.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0
+    ]
+  ],
+  "starter": "repeat 2 { forward turn_left if surprise_is open { forward forward } turn_right turn_right if surprise_is open { forward forward } turn_right }"
+}

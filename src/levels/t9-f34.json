@@ -1,0 +1,139 @@
+{
+  "id": "t9-f34",
+  "title": "Bug Hunt: Sprinkler",
+  "band": "maze",
+  "size": {
+    "w": 5,
+    "h": 3
+  },
+  "tiles": [
+    "#eee#",
+    "#...#",
+    "....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 10,
+    "F1": 4
+  },
+  "par": {
+    "commands": 8,
+    "steps": 10
+  },
+  "reference": "forward turn_left while surprise_is shut { turn_right forward turn_left } forward forward",
+  "hints": [
+    "The sprinkler soaked the program: its while asks the opposite question.",
+    "Keep moving along while the hedge is shut, not while it is open.",
+    "forward turn_left while surprise_is shut { turn_right forward turn_left } forward forward"
+  ],
+  "story": {
+    "intro": "PATCH: \"The lawn sprinkler got into your program. Now it walks past the open hedge every time.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0
+    ]
+  ],
+  "starter": "forward turn_left while surprise_is open { turn_right forward turn_left } forward forward"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "t9-f27-noodle",
+  "title": "Marshmallow Slide",
+  "band": "mountain",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    ".......",
+    ".._.._.",
+    "......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2",
+    "stretch"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 9
+  },
+  "reference": "forward turn_right forward turn_left stretch forward stretch turn_right forward",
+  "hints": [
+    "A boulder can land on the top row and the bottom row has a trapdoor. The middle row has gaps.",
+    "Step down to the middle row and stretch your way along it.",
+    "forward turn_right forward turn_left stretch forward stretch turn_right forward"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Marshmallows. I'm eating them. Also I'm bridging gaps. I can do both.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "trapdoor",
+      "on": true,
+      "sides": [
+        {
+          "name": "solid"
+        },
+        {
+          "name": "pit",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "_"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "kind": "boulder",
+      "at": 3,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 3,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

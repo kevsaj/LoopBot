@@ -1,0 +1,103 @@
+{
+  "id": "t9-f19-noodle",
+  "title": "Engine Room",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    ".._.._..",
+    ".......e",
+    ".....q.."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "stretch"
+  ],
+  "slots": {
+    "main": 11
+  },
+  "par": {
+    "commands": 9,
+    "steps": 10
+  },
+  "reference": "forward turn_left forward turn_right repeat 2 { stretch forward } turn_right forward",
+  "hints": [
+    "The track switch parks a carriage across the middle or the bottom row, and the crate below might be full of cows. The top row has holes.",
+    "Up to the top row, then repeat: forward, stretch, forward. Down to the door at the end.",
+    "forward turn_left forward turn_right repeat 2 { stretch forward } turn_right forward"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Hot in here. My gills are steaming. I'll be quick.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 4,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 5,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

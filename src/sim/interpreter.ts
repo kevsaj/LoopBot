@@ -4,7 +4,7 @@
 
 import { BY_TALLY, FREE_ACTIONS, PARTNER_ROUTINE } from './types';
 import type { Action, Block, LevelFile, Program, Routine, World } from './types';
-import { applyAction, asTwin, cloneWorld, createWorld, goalsMet, parked, sense, twinError } from './world';
+import { applyAction, asTwin, cloneWorld, createWorld, goalsMet, outcomesOf, parked, sense, twinError } from './world';
 import { msg } from '../i18n';
 
 export const STEP_LIMIT = 500; // CR-9
@@ -138,6 +138,14 @@ function* runBlocks(
 }
 
 /**
+ * The Wonky Keep (CR-SURPRISE): runs a program in every outcome of a floor. A floor with no
+ * surprises has just the one.
+ */
+export function runAllOutcomes(program: Program, level: LevelFile): Outcome[] {
+  return outcomesOf(level).map((_, i) => new Runner(program, level, i).runToEnd());
+}
+
+/**
  * Runs a program against a floor, one step at a time.
  * The program is never modified (ED-15); Reset is just `new Runner(...)`.
  */
@@ -156,8 +164,9 @@ export class Runner {
   /** Precinct 404: whether a bot's program is stopped at a mark, its next step not yet taken. */
   private pending = { main: false, twin: false };
 
-  constructor(program: Program, level: LevelFile) {
-    this.world = createWorld(level);
+  /** outcome: on a Wonky Keep floor, which way its surprises go (CR-SURPRISE). */
+  constructor(program: Program, level: LevelFile, outcome = 0) {
+    this.world = createWorld(level, outcome);
     // A plain JSON copy, not structuredClone: that only arrived in Android System WebView 98
     // and Safari 15.4, and an older WebView crashed here on Run (Nov 2026 playtest errors).
     // A Program is plain data (ids, strings, numbers, nested arrays), so JSON copies it exactly.

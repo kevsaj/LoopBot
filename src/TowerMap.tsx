@@ -30,6 +30,7 @@ import './dockyard.css';
 import './twinspires.css';
 import './fractal.css';
 import './precinct.css';
+import './misadventure.css';
 import { msg, t, t as tr, tn } from './i18n';
 import { flavourOf } from './colourful';
 import { GIFT_FLOOR, giftOpened } from './rewards/gift';
@@ -56,6 +57,8 @@ interface Props {
   /** Overflow's row in the tower picker, in builds that have it. */
   overflow?: OverflowEntryProps;
   lockerNew: boolean;
+  /** The Wonky Keep: the partner and season line, under the progress bar. */
+  extra?: React.ReactNode;
   /** Which tower packs have arrived for this player (store/packDrops.ts). */
   drops: DropState;
   /** The newest pack was looked at, or the alert answer changed: the new state. */
@@ -107,6 +110,11 @@ const BAND_NAMES: Record<string, string> = {
   briefing: msg('Briefing Room'),
   cells: msg('Holding Cells'),
   watchtower: msg('The Watchtower'),
+  crypt: msg('Episode 1: The Crypt'),
+  train: msg('Episode 2: The Train'),
+  mountain: msg('Episode 3: The Mountain'),
+  maze: msg('Episode 4: The Hedge Maze'),
+  finale: msg('Episode 5: The Finale'),
 };
 
 /** What each of Tower 1's bands teaches, shown on the next band's sign so there's always something to climb toward. */
@@ -118,7 +126,7 @@ const BAND_NEW: Record<string, string> = {
 };
 
 /** What lies under each tower, shown at the foot of its map. */
-const GROUND: Record<number, string> = { 1: msg('Sub-basement'), 2: msg('Ice cellar'), 3: msg('Old cistern'), 4: msg('River vault'), 5: msg('Dry dock'), 6: msg('Twin vault'), 7: msg('Root crypt'), 8: msg('Impound lot') };
+const GROUND: Record<number, string> = { 1: msg('Sub-basement'), 2: msg('Ice cellar'), 3: msg('Old cistern'), 4: msg('River vault'), 5: msg('Dry dock'), 6: msg('Twin vault'), 7: msg('Root crypt'), 8: msg('Impound lot'), 9: msg('Blooper vault') };
 
 
 /**
@@ -379,7 +387,7 @@ export function MiniBot() {
   );
 }
 
-export function TowerMap({ levels, tower, towers, onTowerPick, progress, current, onPick, onSettings, onHome, daily, onDaily, warmup, onArchive, onLocker, lockerNew, overflow, drops, onDrops, onDropSeen }: Props) {
+export function TowerMap({ levels, tower, towers, onTowerPick, progress, current, onPick, onSettings, onHome, daily, onDaily, warmup, onArchive, onLocker, lockerNew, overflow, drops, onDrops, onDropSeen, extra }: Props) {
   const ids = levels.map((l) => l.id);
   const totalStars = ids.reduce((n, id) => n + (progress.stars[id] ?? 0), 0);
   const cleared = ids.filter((id) => (progress.stars[id] ?? 0) > 0).length;
@@ -483,6 +491,7 @@ export function TowerMap({ levels, tower, towers, onTowerPick, progress, current
           {t('{n} / {total} floors', { n: cleared, total: ids.length })}
         </span>
       </div>
+      {extra}
       {freshTower && (
         <NewTowerCard
           badge={String(freshTower.n)}

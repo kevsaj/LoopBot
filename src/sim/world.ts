@@ -1,8 +1,8 @@
 import { FREE_ACTIONS, MAX_TALLY } from './types';
-import type { Action, Bot, Colour, Condition, Facing, LevelFile, PartnerName, Pos, Tile, TileType, World } from './types';
+import type { Action, Bot, Colour, Condition, Facing, LevelFile, PartnerName, Pos, SurpriseKind, Tile, TileType, World } from './types';
 import { msg } from '../i18n';
 
-const TILE_CHARS: Record<string, { type: TileType; colour?: Colour; phase?: number; spin?: 1 | -1 }> = {
+const TILE_CHARS: Record<string, { type: TileType; colour?: Colour; phase?: number; spin?: 1 | -1; prop?: 'cutout' }> = {
   '.': { type: 'floor' },
   '#': { type: 'wall' },
   _: { type: 'gap' },
@@ -22,6 +22,48 @@ const TILE_CHARS: Record<string, { type: TileType; colour?: Colour; phase?: numb
   c: { type: 'spinner', spin: 1 },
   a: { type: 'spinner', spin: -1 },
   m: { type: 'mosaic' },
+  // The Wonky Keep: q is a surprise that stands in the way until it goes off, o is what one leaves
+  // behind (a fallen lid, a boulder, a hedge grown shut), and k is a cutout TAVI can bonk flat.
+  q: { type: 'prop' },
+  o: { type: 'prop' },
+  k: { type: 'prop', prop: 'cutout' },
+};
+
+/** Tile characters a surprise side may set. */
+export const SURPRISE_SET_CHARS = new Set(['.', '#', '_', 'e', 't', 'o']);
+
+/**
+ * The Wonky Keep (CR-SURPRISE): every way a floor can play out, as one side index per surprise.
+ * A floor lists them in `outcomes`, or plays every combination. A floor with no surprises has one.
+ */
+export function outcomesOf(level: LevelFile): number[][] {
+  const n = level.surprises?.length ?? 0;
+  if (!n) return [[]];
+  if (level.outcomes?.length) return level.outcomes;
+  let out: number[][] = [[]];
+  for (let i = 0; i < n; i++) out = out.flatMap((o) => [
+    [...o, 0],
+    [...o, 1],
+  ]);
+  return out;
+}
+
+/** The line shown on a surprise outcome chip: each surprise's side, "left · open". */
+export function outcomeNames(level: LevelFile, outcome: number): string[] {
+  const combo = outcomesOf(level)[outcome] ?? [];
+  return (level.surprises ?? []).map((s, i) => s.sides[combo[i] ?? 0].name);
+}
+
+/** The crash a surprise causes when it goes off right where LoopBot is. */
+const SURPRISE_CRASH: Record<SurpriseKind, string> = {
+  coffin: msg('ERR: squashed flat by a coffin lid'),
+  trapdoor: msg('ERR: fell through a trapdoor into the gift shop'),
+  track: msg('ERR: run over by a runaway carriage'),
+  crate: msg('ERR: buried in cows'),
+  boulder: msg('ERR: flattened by a boulder'),
+  ledge: msg('ERR: fell off a crumbling ledge'),
+  hedge: msg('ERR: tangled up in a hedge'),
+  topiary: msg('ERR: hugged by a topiary monster'),
 };
 
 /** Vent cycle when a floor doesn't set one: blast, rest, blast, rest. */
@@ -31,8 +73,13 @@ export const MAX_STACK = 3;
 
 const key = (x: number, y: number) => `${x},${y}`;
 
-export function createWorld(level: LevelFile): World {
+/**
+ * A fresh world for a floor. On a Wonky Keep floor, `outcome` picks which way its surprises go
+ * (an index into outcomesOf; 0 when not given).
+ */
+export function createWorld(level: LevelFile, outcome = 0): World {
   const { w, h } = level.size;
+  const bonked: Record<string, boolean> = {};
   const tiles: Tile[][] = [];
   const switches: Record<string, boolean> = {};
   const doors: Record<string, boolean> = {};
@@ -47,7 +94,8 @@ export function createWorld(level: LevelFile): World {
       if (!def) throw new Error(`${level.id}: unknown tile '${ch}' at ${x},${y}`);
       const hch = level.heights?.[y]?.[x] ?? '0';
       const height = Number(hch);
-      row.push({ type: def.type, height, ...(def.colour ? { colour: def.colour } : {}), ...(def.phase !== undefined ? { phase: def.phase } : {}), ...(def.spin ? { spin: def.spin } : {}) });
+      row.push({ type: def.type, height, ...(def.colour ? { colour: def.colour } : {}), ...(def.phase !== undefined ? { phase: def.phase } : {}), ...(def.spin ? { spin: def.spin } : {}), ...(def.prop ? { prop: def.prop } : {}) });
+      if (def.prop === 'cutout') bonked[key(x, y)] = false;
       if (def.type === 'vent') vents = true;
       if (def.type === 'switch') switches[key(x, y)] = false;
       if (def.type === 'door') doors[key(x, y)] = false;
@@ -70,7 +118,15 @@ export function createWorld(level: LevelFile): World {
       return { switch: { x, y }, doors: allDoors };
     });
 
-  return {
+  // The Wonky Keep (CR-SURPRISE): each surprise tile shows its kind, and this outcome fixes its side
+  const combo = outcomesOf(level)[outcome] ?? outcomesOf(level)[0];
+  const surprises = level.surprises?.map((s, i) => {
+    const t = tiles[s.y]?.[s.x];
+    if (t) t.prop = s.kind;
+    return { ...s, side: combo[i] ?? 0 };
+  });
+
+  const world: World = {
     w,
     h,
     tiles,
@@ -93,7 +149,57 @@ export function createWorld(level: LevelFile): World {
     // A mosaic under LoopBot's start is lit from the beginning (CR-MOSAIC)
     lit: key(level.bot.x, level.bot.y) in lit ? { ...lit, [key(level.bot.x, level.bot.y)]: true } : lit,
     goals: [...level.goals],
+    ...(surprises ? { surprises, revealed: surprises.map(() => false), lastSurprise: -1, outcome } : {}),
+    ...(Object.keys(bonked).length ? { bonked } : {}),
   };
+  // a surprise right next to the start goes off before the first step
+  if (surprises) reveal(world);
+  return world;
+}
+
+/**
+ * The Wonky Keep, for the solver (CR-SURPRISE): one world per outcome that all take the same
+ * actions, so a search finds what clears the floor whichever way it goes. On any other floor it is
+ * just createWorld.
+ */
+export function createSolverWorld(level: LevelFile): World {
+  const all = outcomesOf(level);
+  const w = createWorld(level, 0);
+  if (all.length > 1) w.alts = all.slice(1).map((_, i) => createWorld(level, i + 1));
+  return w;
+}
+
+/**
+ * The Wonky Keep (CR-SURPRISE): sets off every surprise whose moment has come. The tiles it
+ * changes are copied first, never changed in place, so the copies of a world the solver keeps (and
+ * the board's last drawing) keep theirs. Returns the crash if one went off where LoopBot stands.
+ */
+function reveal(w: World): ActionResult {
+  if (!w.surprises || !w.revealed) return { ok: true };
+  let crash: string | null = null;
+  w.surprises.forEach((s, i) => {
+    if (w.revealed![i]) return;
+    const near = Math.abs(w.bot.x - s.x) + Math.abs(w.bot.y - s.y);
+    const due = s.at !== undefined ? w.clock >= s.at : s.on ? near === 0 : near <= 1;
+    if (!due) return;
+    w.revealed = w.revealed!.map((r, j) => r || j === i);
+    w.lastSurprise = i;
+    const side = s.sides[s.side];
+    if (!side.set?.length) return;
+    w.tiles = w.tiles.map((row) => [...row]);
+    for (const c of side.set) {
+      const def = TILE_CHARS[c.t];
+      if (!def || !w.tiles[c.y]?.[c.x]) continue;
+      w.tiles[c.y][c.x] = { type: def.type, height: w.tiles[c.y][c.x].height, prop: s.kind, left: true };
+      if (def.type === 'thin') w.cracked = { ...w.cracked, [key(c.x, c.y)]: false };
+      if (c.box !== undefined) {
+        w.boxes = w.boxes.map((r) => [...r]);
+        w.boxes[c.y][c.x] = c.box;
+      }
+      if (c.x === w.bot.x && c.y === w.bot.y && (def.type === 'wall' || def.type === 'gap' || def.type === 'prop')) crash = msg(SURPRISE_CRASH[s.kind]);
+    }
+  });
+  return crash ? { ok: false, error: crash } : { ok: true };
 }
 
 export function cloneWorld(w: World): World {
@@ -110,6 +216,8 @@ export function cloneWorld(w: World): World {
     bot: { ...w.bot },
     twin: w.twin ? { ...w.twin } : null,
     goals: w.goals,
+    ...(w.bonked ? { bonked: { ...w.bonked } } : {}),
+    ...(w.alts ? { alts: w.alts.map(cloneWorld) } : {}),
   };
 }
 
@@ -139,6 +247,16 @@ export function parked(w: World, b: Bot): boolean {
  * applyAction. The solver uses it; the interpreter runs each bot's own copy of the program.
  */
 export function applyBoth(w: World, action: Action): ActionResult {
+  if (w.alts) {
+    // The Wonky Keep (CR-SURPRISE): every outcome takes the step, and one that has cleared stays cleared
+    for (const x of [w, ...w.alts]) {
+      if (x.done) continue;
+      const r = applyAction(x, action);
+      if (!r.ok) return r;
+      if (goalsMetOne(x)) x.done = true;
+    }
+    return { ok: true };
+  }
   if (!w.twin) return applyAction(w, action);
   if (!parked(w, w.bot)) {
     const r = applyAction(w, action);
@@ -183,6 +301,8 @@ export function isWalkable(w: World, p: Pos): boolean {
   if (t.type === 'wall' || t.type === 'gap') return false;
   if (t.type === 'door' && !w.doors[key(p.x, p.y)]) return false;
   if (t.type === 'thin' && w.cracked[key(p.x, p.y)]) return false;
+  // The Wonky Keep: props stand in the way, except a cutout bonked flat (CR-BONK)
+  if (t.type === 'prop') return t.prop === 'cutout' && !!w.bonked?.[key(p.x, p.y)];
   return true;
 }
 
@@ -254,6 +374,8 @@ export function applyAction(w: World, action: Action): ActionResult {
   if (!res.ok) return res;
   w.clock++;
   if (ventBlasting(w, w.bot)) return { ok: false, error: msg('ERR: scorched by a vent') };
+  // The Wonky Keep: a surprise goes off once LoopBot comes near, or when its step comes (CR-SURPRISE)
+  if (w.surprises) return reveal(w);
   return res;
 }
 
@@ -340,6 +462,30 @@ function act(w: World, action: Action): ActionResult {
       bot.carrying = false;
       return { ok: true };
     }
+    case 'bonk': {
+      // CR-BONK: TAVI knocks the cutout ahead flat, and LoopBot can roll over it from then on
+      const k = key(next.x, next.y);
+      const t = w.tiles[next.y]?.[next.x];
+      if (!t || t.type !== 'prop' || t.prop !== 'cutout' || w.bonked?.[k]) return { ok: false, error: msg('ERR: nothing to bonk') };
+      w.bonked = { ...w.bonked, [k]: true };
+      return { ok: true };
+    }
+    case 'stretch': {
+      // CR-STRETCH: NOODLE stretches over the one-tile gap ahead, and LoopBot rolls across to the far side
+      const t = inBounds(w, next) ? w.tiles[next.y][next.x] : null;
+      const gap = !!t && (t.type === 'gap' || (t.type === 'thin' && w.cracked[key(next.x, next.y)]));
+      if (!gap) return { ok: false, error: msg('ERR: no gap to stretch over') };
+      const d = DELTA[bot.facing];
+      const far = { x: next.x + d.x, y: next.y + d.y };
+      if (!isWalkable(w, far) || surfaceHeight(w, far) !== surfaceHeight(w, here)) return { ok: false, error: msg('ERR: nowhere to land across the gap') };
+      leave(w, here);
+      bot.x = far.x;
+      bot.y = far.y;
+      slide(w);
+      spin(w);
+      light(w);
+      return { ok: true };
+    }
     case 'tally_up':
     case 'tally_down':
       return count(w, action);
@@ -393,12 +539,27 @@ export function sense(w: World, cond: Condition): boolean {
     case 'facing_north':
       v = w.bot.facing === 'north';
       break;
+    case 'surprise_is': {
+      // CR-SURPRISE: the surprise on the tile ahead, once it has gone off; else the last one that went off
+      const i = w.surprises?.findIndex((s, j) => s.x === next.x && s.y === next.y && w.revealed?.[j]) ?? -1;
+      const s = w.surprises?.[i >= 0 ? i : (w.lastSurprise ?? -1)];
+      v = !!s && s.sides[s.side].name === cond.value;
+      break;
+    }
   }
   return cond.not ? !v : v;
 }
 
-/** CR-10: a floor is cleared the moment every goal holds. */
+/**
+ * CR-10: a floor is cleared the moment every goal holds. In the solver's Wonky Keep world, every
+ * outcome has to have cleared.
+ */
 export function goalsMet(w: World): boolean {
+  if (w.alts) return [w, ...w.alts].every((x) => x.done || goalsMetOne(x));
+  return goalsMetOne(w);
+}
+
+function goalsMetOne(w: World): boolean {
   return w.goals.every((g) => {
     switch (g) {
       case 'all_targets_filled':
@@ -415,6 +576,16 @@ export function goalsMet(w: World): boolean {
 
 /** A compact, stable string for a world state (used by the solver). */
 export function worldKey(w: World): string {
+  if (w.alts) return [w, ...w.alts].map((x) => (x.done ? 'D' : worldKeyOne(x))).join('‖');
+  return worldKeyOne(w);
+}
+
+function worldKeyOne(w: World): string {
+  const extra = `${w.revealed ? `|s${w.revealed.map((r) => (r ? 1 : 0)).join('')}${w.lastSurprise}` : ''}${w.bonked ? `|k${Object.values(w.bonked).map((b) => (b ? 1 : 0)).join('')}` : ''}`;
+  return worldKeyBase(w) + extra;
+}
+
+function worldKeyBase(w: World): string {
   const b = w.bot;
   const e = w.twin;
   return `${b.x},${b.y},${b.facing},${b.carrying ? 1 : 0}${b.radio ? `r${b.radio}` : ''}${e ? `;${e.x},${e.y},${e.facing},${e.carrying ? 1 : 0}${e.radio ? `r${e.radio}` : ''}` : ''}|${w.boxes.map((r) => r.join('')).join('/')}|${Object.values(w.switches)

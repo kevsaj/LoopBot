@@ -1,0 +1,92 @@
+{
+  "id": "t9-f41-b",
+  "title": "Props Cupboard",
+  "band": "finale",
+  "size": {
+    "w": 4,
+    "h": 5
+  },
+  "tiles": [
+    "##e#",
+    "##.#",
+    "#q..",
+    "##.#",
+    "##e#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 2,
+    "facing": "west"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 8,
+    "F1": 4
+  },
+  "par": {
+    "commands": 6,
+    "steps": 4
+  },
+  "reference": "forward if surprise_is left { turn_right } else { turn_left } forward forward",
+  "hints": [
+    "A coffin from the props cupboard. Its lid falls left or right of you.",
+    "Walk up to it, then: if surprise_is(\"left\"), turn right, else turn left. Then two steps.",
+    "forward if surprise_is left { turn_right } else { turn_left } forward forward"
+  ],
+  "story": {
+    "intro": "PATCH: \"You hid in the props cupboard. It's full of coffins. Of course it is.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 2,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,563 @@
+{
+ "t9-f01": {
+  "title": "Épisode pilote",
+  "hints": [
+   "Descends les marches jusqu'au bout de la rangée, puis vers la porte. Le cercueil qui tremble, c'est juste pour le spectacle.",
+   "Avance quatre fois, tourne à droite, avance deux fois."
+  ],
+  "intro": "VANTA : « Bienvenue dans FICHUS POUR DE BON ! Je lance les dés, toi tu as les surprises. Épisode un. Action ! »",
+  "outro": "PATCH : « Tu vois la rangée de pastilles ? Chaque lancer de dés possible, et tu as survécu à tous. Continue comme ça. »"
+ },
+ "t9-f02": {
+  "title": "Couvercle surprise",
+  "hints": [
+   "Quand tu t'approches du cercueil, son couvercle tombe au-dessus ou en dessous. Tu ne sais pas où.",
+   "Reste loin des deux cases du couvercle : fais le grand tour par la rangée du bas."
+  ],
+  "intro": "PATCH : « Ce couvercle va tomber d'un côté ou de l'autre. Ne sois pas là où il atterrit. »"
+ },
+ "t9-f03": {
+  "title": "Chauves-chaussettes",
+  "hints": [
+   "La trappe du milieu tient bon, ou elle te fait tomber dans la boutique de souvenirs.",
+   "Contourne la case de la trappe : monte d'une rangée, avance, et redescends."
+  ],
+  "intro": "VANTA : « Ces chauves-souris sont des chaussettes. La trappe, elle, est vraie. Probablement. »",
+  "outro": "PATCH : « Quelqu'un a laissé un cadeau sur ton chemin. C'est de ma part. »"
+ },
+ "t9-f04": {
+  "title": "Fantôme hoquet",
+  "hints": [
+   "Le fantôme envoie le couvercle sur la rangée du haut ou celle du milieu, juste à côté du cercueil.",
+   "Descends le long du bord gauche, puis longe le bas jusqu'à la porte."
+  ],
+  "intro": "PATCH : « Il y a un fantôme qui a le hoquet dans ce cercueil. Chaque hic envoie le couvercle ailleurs. »"
+ },
+ "t9-f05-noodle": {
+  "title": "Le câlin",
+  "hints": [
+   "Le squelette peut se réveiller et partir, ou pas. Ne compte pas dessus. Le chemin du bas a un trou.",
+   "Prends le chemin du bas : étire-toi au-dessus du trou, roule, et remonte vers la porte."
+  ],
+  "intro": "NOODLE : « Ce squelette veut juste un câlin. Fais-lui un câlin. Ou on passe par-dessus le trou. Je suis élastique. »",
+  "outro": "VANTA : « Et c'est la première pub ! On revient tout de suite avec encore plus de CATASTROPHES. »"
+ },
+ "t9-f05-tavi": {
+  "title": "Le câlin",
+  "hints": [
+   "Le squelette peut se réveiller et partir, ou pas. Ne compte pas dessus. Le chemin du bas a un carton qui bloque.",
+   "Prends le chemin du bas : bonke le carton, roule, et remonte vers la porte."
+  ],
+  "intro": "TAVI : « UN SQUELETTE ! Recule, LoopBot. Je vais le vaincre avec... un câlin ? Il veut un câlin. D'accord. Mais ce carton, je le bonke. »",
+  "outro": "VANTA : « Et c'est la première pub ! On revient tout de suite avec encore plus de CATASTROPHES. »"
+ },
+ "t9-f06": {
+  "title": "Déroulée",
+  "hints": [
+   "Au pas 3, les bandelettes de la momie tombent sur une des deux cases de la troisième colonne.",
+   "Compte tes pas. Où seras-tu au pas 3, et dois-tu encore traverser cette colonne ?"
+  ],
+  "intro": "VANTA : « La momie se déroule ! Où vont tomber les bandelettes ? Seuls mes dés le savent. »"
+ },
+ "t9-f07-noodle": {
+  "title": "Deux cercueils",
+  "hints": [
+   "Deux cercueils, deux couvercles, quatre façons que ça tourne. Il y a un trou dans la rangée du milieu.",
+   "Évite toutes les cases qu'un couvercle peut toucher."
+  ],
+  "intro": "NOODLE : « Deux cercueils. J'aimerais faire la sieste dans l'un d'eux. Pas maintenant. Plus tard. »"
+ },
+ "t9-f07-tavi": {
+  "title": "Deux cercueils",
+  "hints": [
+   "Deux cercueils, deux couvercles, quatre façons que ça tourne. Le carton bloque le milieu.",
+   "Évite toutes les cases qu'un couvercle peut toucher. La rangée du bas est libre."
+  ],
+  "intro": "TAVI : « Deux cercueils. DEUX FOIS plus de courage. Je suis très courageux en ce moment, regardez-moi. »"
+ },
+ "t9-f08": {
+  "title": "Boutique de souvenirs",
+  "hints": [
+   "Deux trappes sur la rangée du milieu. Chacune peut te faire tomber dans la boutique de souvenirs maudits.",
+   "Traverse la rangée du milieu seulement là où il n'y a pas de trappe."
+  ],
+  "intro": "PATCH : « Sous cet étage : une boutique de souvenirs. Boules à neige maudites. Magnets hantés. Ne tombe pas dedans. »"
+ },
+ "t9-f09-noodle": {
+  "title": "Solo d'orgue",
+  "hints": [
+   "Au pas 3, l'orgue fait tomber un tuyau sur une des deux cases de la cinquième colonne.",
+   "Compte tes pas. Au pas 3, reste loin des deux cases où le tuyau peut tomber."
+  ],
+  "intro": "NOODLE : « Joli orgue. Très fort. Le sol tremble, et j'aime bien ça. »"
+ },
+ "t9-f09-tavi": {
+  "title": "Solo d'orgue",
+  "hints": [
+   "Au pas 4, l'orgue fait tomber un tuyau sur une des deux cases.",
+   "Bonke d'abord le carton, et dépasse cette colonne avant le pas 4."
+  ],
+  "intro": "TAVI : « L'orgue joue mon thème ! Dun dun DUUUN. Attends, le plafond est censé trembler ? »"
+ },
+ "t9-f10": {
+  "title": "L'anniversaire du gardien",
+  "hints": [
+   "Un cercueil et une trappe gardent le passage dans le mur. Chaque combinaison doit marcher.",
+   "Évite les deux cases du couvercle, et passe le mur par la rangée du bas, pas sur la trappe."
+  ],
+  "intro": "VANTA : « C'est l'anniversaire du gardien de la crypte ! Tout va de travers en même temps. C'est mon cadeau pour TOI. »",
+  "outro": "PATCH : « Le cercueil était une billetterie depuis le début. Pour où, ce billet ? »"
+ },
+ "t9-f11-a": {
+  "title": "En voiture",
+  "hints": [
+   "La caisse mystère dans l'allée est vide, ou pleine de vaches.",
+   "Monte sur la rangée du haut avant la caisse et restes-y : un répéter fait la longue marche."
+  ],
+  "intro": "PATCH : « Tu as acheté un billet. Bon citoyen. Maintenant, longe l'allée, et attention à cette caisse. Elle meugle. »"
+ },
+ "t9-f11-b": {
+  "title": "Passager clandestin",
+  "hints": [
+   "Deux valises dans la rangée du milieu : chacune est vide ou pleine de vaches.",
+   "Descends sur la rangée du bas et suis-la jusqu'à la porte."
+  ],
+  "intro": "PATCH : « Tu t'es caché dans le wagon à bagages. Très discret. Les valises meuglent. »"
+ },
+ "t9-f12": {
+  "title": "Billets, s'il vous plaît",
+  "hints": [
+   "Un contrôleur fait d'abeilles se tient dans chaque porte du haut. Ils vont peut-être s'envoler. Ou pas.",
+   "Prends les portes du bas. Descends d'une rangée au début, puis une longue marche."
+  ],
+  "intro": "VANTA : « Le contrôleur est un essaim d'abeilles dans un manteau. Il veut ton billet. Tu n'as pas de billet. »"
+ },
+ "t9-f13": {
+  "title": "Wagon à vaches",
+  "hints": [
+   "Chaque caisse ici est un mystère. Trouve un chemin qui n'a jamais besoin qu'une caisse soit vide.",
+   "Descends tôt sur la rangée du bas et restes-y."
+  ],
+  "intro": "PATCH : « Le wagon-restaurant est plein de vaches. Elles ont commandé la soupe. Personne ne sait pourquoi. »"
+ },
+ "t9-f14": {
+  "title": "Aiguillage",
+  "hints": [
+   "Quand tu arrives à l'aiguillage, un wagon roule sur une des deux cases juste après.",
+   "Fais le tour par le bas : aucune case de wagon n'est sur ce chemin."
+  ],
+  "intro": "VANTA : « Voie de gauche ou voie de droite ? Je vais tirer à pile ou face. Je n'ai pas de pièce. LES DÉS ! »"
+ },
+ "t9-f15-noodle": {
+  "title": "Course sur le toit",
+  "hints": [
+   "Au pas 3, un panneau de tunnel tombe sur la passerelle, à un de deux endroits. Le toit est sûr, mais il y a des trous entre les wagons.",
+   "Monte sur le toit et étire-toi au-dessus de chaque trou. Un répéter s'en charge."
+  ],
+  "intro": "NOODLE : « Des toits de wagons avec des trous entre eux. Je suis un pont. Marche sur moi. Ça chatouille. »"
+ },
+ "t9-f15-tavi": {
+  "title": "Course sur le toit",
+  "hints": [
+   "Au pas 3, un panneau de tunnel tombe sur la passerelle, à un de deux endroits. Le toit est sûr, mais il a des poteaux de signalisation.",
+   "Monte sur le toit et avance à coups de bonk : répéter bonk, avancer, avancer."
+  ],
+  "intro": "TAVI : « On est sur le TOIT d'un TRAIN EN MARCHE. C'est le plus beau jour de ma vie. Baisse-toi dans les tunnels ! »"
+ },
+ "t9-f16": {
+  "title": "Désastre au wagon-restaurant",
+  "hints": [
+   "Au pas 3, un bol de soupe se renverse sur la rangée du haut ou celle du milieu, dans la quatrième colonne.",
+   "Où es-tu au pas 3 ? Choisis un chemin qui n'est jamais sur une case de soupe à ce moment-là, et qui n'en a pas besoin après."
+  ],
+  "intro": "VANTA : « Le plat du jour : de la soupe, servie à toute vitesse, sur une table au hasard. »"
+ },
+ "t9-f17-noodle": {
+  "title": "Avalanche de bagages",
+  "hints": [
+   "Deux valises dans l'allée sont peut-être pleines de vaches. La rangée de côté a des trous où des valises sont tombées.",
+   "Passe dans la rangée de côté et répète : avancer, étirer."
+  ],
+  "intro": "NOODLE : « Des valises sont passées à travers le plancher. Des trous partout. Heureusement que je suis long. »"
+ },
+ "t9-f17-tavi": {
+  "title": "Avalanche de bagages",
+  "hints": [
+   "Deux valises dans l'allée sont peut-être pleines de vaches. La rangée de côté a des valises à bonker.",
+   "Passe dans la rangée de côté et répète : avancer, bonk, avancer, avancer."
+  ],
+  "intro": "TAVI : « DES VALISES ! Une avalanche de valises ! Je vais toutes les bonker ! »"
+ },
+ "t9-f18": {
+  "title": "Mauvais train",
+  "hints": [
+   "Deux aiguillages, quatre façons que ça tourne. Chacun gare un wagon au-dessus ou en dessous.",
+   "Seule la rangée du bas est à l'abri de tous les wagons."
+  ],
+  "intro": "PATCH : « Deux aiguillages. VANTA a fait un double. Chaque voie peut être la mauvaise. »"
+ },
+ "t9-f19-noodle": {
+  "title": "Salle des machines",
+  "hints": [
+   "L'aiguillage gare un wagon en travers de la rangée du milieu ou du bas, et la caisse en dessous est peut-être pleine de vaches. La rangée du haut a des trous.",
+   "Monte sur la rangée du haut, puis répète : avancer, étirer, avancer. Descends vers la porte à la fin."
+  ],
+  "intro": "NOODLE : « Il fait chaud ici. Mes branchies fument. Je fais vite. »"
+ },
+ "t9-f19-tavi": {
+  "title": "Salle des machines",
+  "hints": [
+   "L'aiguillage gare un wagon de charbon sur la passerelle, à un de deux endroits. La rangée du haut a des sacs de charbon à bonker.",
+   "Monte tôt sur la rangée du haut, puis répète : bonk, trois fois avancer. Descends vers la porte à la fin."
+  ],
+  "intro": "TAVI : « La SALLE DES MACHINES ! Là où le train garde son cœur ! Et son charbon. Surtout du charbon. »"
+ },
+ "t9-f20": {
+  "title": "Terminus",
+  "hints": [
+   "Une caisse mystère et un aiguillage sur la rangée du haut. Chaque issue a besoin d'un passage.",
+   "Descends de deux rangées, une longue marche avec un répéter, et remonte à la fin."
+  ],
+  "intro": "VANTA : « Le train arrive au bout des rails. Je suis sûr que ça va BIEN se passer. »",
+  "outro": "PATCH : « Tu t'es envolé au bout de la ligne et tu as atterri dans la neige. Ce n'est pas une montagne, LoopBot. Ou si ? »"
+ },
+ "t9-f21-a": {
+  "title": "Camp de base",
+  "hints": [
+   "Au pas 2, une boule de neige tombe sur une de deux cases : sur la rangée du haut ou le long du côté gauche. Le milieu de la pente est sûr.",
+   "Fais de F1 un lacet : avancer, avancer, tourner à droite, avancer, tourner à gauche. Appelle-le trois fois."
+  ],
+  "intro": "PATCH : « Tu as surfé sur l'avalanche jusqu'au camp de base. Boules de neige en approche. Zigzague par le milieu. »"
+ },
+ "t9-f21-b": {
+  "title": "Escalade",
+  "hints": [
+   "Au pas 2, une boule de neige tombe sur une de deux cases : sur la rangée du bas ou le long du côté gauche. Le milieu de la falaise est sûr.",
+   "Fais de F1 un lacet vers le haut : avancer, avancer, tourner à gauche, avancer, tourner à droite. Appelle-le trois fois."
+  ],
+  "intro": "PATCH : « Tu as choisi la falaise. Courageux. Froid. Boules de neige en approche. Zigzague par le milieu. »"
+ },
+ "t9-f22": {
+  "title": "Roulette du rocher",
+  "hints": [
+   "Au pas 2, un rocher tombe sur la rangée du haut ou le long du côté gauche. Aucun des deux bords droits n'est sûr.",
+   "Zigzague par le milieu comme un escalier. F1 : avancer, tourner à droite, avancer, tourner à gauche."
+  ],
+  "intro": "VANTA : « La roulette du rocher ! On lance les dés, on lâche la pierre. Où va-t-elle tomber ? Même moi, je ne sais pas ! »"
+ },
+ "t9-f23": {
+  "title": "Cuisine du yéti",
+  "hints": [
+   "Le yéti va peut-être partir chercher de la soupe, ou rester sur la rangée du haut. Ne compte pas sur lui pour bouger.",
+   "F1 fait deux pas. Descends par le côté gauche, puis longe le bas."
+  ],
+  "intro": "VANTA : « Le yéti veut juste une recette de soupe. Il bloquera le chemin qui lui plaît. »"
+ },
+ "t9-f24": {
+  "title": "Chasse au bug : mauvaise carte",
+  "hints": [
+   "Au pas 3, un rocher tombe sur la rangée du haut ou sur la gauche de la rangée du bas. La vieille carte passe juste en dessous du premier endroit.",
+   "Descends d'abord sur la rangée du milieu : tourner à droite, avancer, tourner à gauche, F1 deux fois, puis descends vers la porte."
+  ],
+  "intro": "PATCH : « VANTA t'a dessiné une carte. Elle longe la rangée du haut. VANTA a aussi mis un rocher là-haut. Corrige la carte. »"
+ },
+ "t9-f25-noodle": {
+  "title": "Rebondissement",
+  "hints": [
+   "Rebondissement : la corniche de neige sur la rangée du haut peut s'effondrer une fois que tu l'as traversée. Tu ne peux pas compter la traverser deux fois.",
+   "Après l'interrupteur, ne reviens pas en arrière. Étire-toi au-dessus du trou en dessous et rentre par la rangée du bas."
+  ],
+  "intro": "VANTA : « REBONDISSEMENT ! Les corniches de neige s'effondrent maintenant. Peut-être. Appuie sur l'interrupteur et rentre. » NOODLE : « Je n'ai pas besoin de corniches. La corniche, c'est moi. »"
+ },
+ "t9-f25-tavi": {
+  "title": "Rebondissement",
+  "hints": [
+   "Rebondissement : la corniche de neige sur la rangée du haut peut s'effondrer une fois que tu l'as traversée. Tu ne peux pas compter la traverser deux fois.",
+   "Après l'interrupteur, ne reviens pas en arrière. Bonke le bonhomme de neige en dessous et rentre par la rangée du bas."
+  ],
+  "intro": "VANTA : « REBONDISSEMENT ! Les corniches de neige s'effondrent maintenant. Peut-être. Appuie sur l'interrupteur et rentre. » TAVI : « J'adore les rebondissements. Pas celui-là. »"
+ },
+ "t9-f26": {
+  "title": "Chasse au bug : chèvre têtue",
+  "hints": [
+   "Au pas 4, la chèvre envoie un rocher d'un coup de tête sur la rangée du haut ou celle du milieu. L'ancien programme ne marche que s'il tombe au milieu.",
+   "Descends d'abord sur la rangée du bas, puis longe-la avec F1."
+  ],
+  "intro": "PATCH : « Une chèvre envoie des rochers sur la caméra à coups de tête. Ton programme marche... parfois. »"
+ },
+ "t9-f27-noodle": {
+  "title": "Toboggan de guimauve",
+  "hints": [
+   "Un rocher peut tomber sur la rangée du haut et la rangée du bas a une trappe. La rangée du milieu a des trous.",
+   "Descends sur la rangée du milieu et avance en t'étirant."
+  ],
+  "intro": "NOODLE : « Des guimauves. J'en mange. Et je fais le pont au-dessus des trous. Je peux faire les deux. »"
+ },
+ "t9-f27-tavi": {
+  "title": "Toboggan de guimauve",
+  "hints": [
+   "Un rocher peut tomber sur la rangée du haut et la rangée du bas a une trappe. La rangée du milieu a des bonshommes de neige à bonker.",
+   "Descends sur la rangée du milieu et avance à coups de bonk."
+  ],
+  "intro": "TAVI : « DES GUIMAUVES. Une avalanche de GUIMAUVES. Ne les mange pas, LoopBot. Bon, une seule. »"
+ },
+ "t9-f28": {
+  "title": "Chasse au bug : trop de carottes",
+  "hints": [
+   "F2 s'appelle lui-même au lieu d'appeler F1. Les bonshommes de neige restent peut-être, alors reste loin de la rangée du milieu.",
+   "F2 doit être F1, F1 : en travers du haut. Puis tourne à droite et F1 vers le bas."
+  ],
+  "intro": "PATCH : « Un bonhomme de neige avec trop de carottes a écrit F2. Il appelle la mauvaise fonction. »"
+ },
+ "t9-f29-noodle": {
+  "title": "Fièvre des sommets",
+  "hints": [
+   "Un bonhomme de neige est assis dans le seul passage du milieu. Il va peut-être partir. Ou pas.",
+   "Fais le grand tour : le long du haut, descends de l'autre côté, reviens par le bas. F1 : étirer, avancer. F2 : F1 deux fois."
+  ],
+  "intro": "NOODLE : « Ici, l'air est rare. Mes branchies sont perdues. Continuons. »"
+ },
+ "t9-f29-tavi": {
+  "title": "Fièvre des sommets",
+  "hints": [
+   "Un bonhomme de neige est assis dans le seul passage du milieu. Il va peut-être partir. Ou pas.",
+   "Fais le grand tour : le long du haut, descends de l'autre côté, reviens par le bas. F1 : bonk et trois fois avancer, F2 : F1 deux fois."
+  ],
+  "intro": "TAVI : « Le SOMMET ! Je vois ma maison ! En vrai non. Trop de neige. »"
+ },
+ "t9-f30": {
+  "title": "Le pic",
+  "hints": [
+   "Le pic éternue un rocher sur le côté gauche ou le côté droit, et un bonhomme de neige endormi est assis au milieu.",
+   "Deux pas, puis tout droit vers le bas dans la troisième colonne, et le long du bas. F1 fait deux pas ; F2 c'est F1 deux fois."
+  ],
+  "intro": "VANTA : « Le pic ! Le sommet ! Le... cette montagne respire ? »",
+  "outro": "PATCH : « Ce n'était pas une montagne. C'était le genou d'un géant. Et le géant est perdu dans un labyrinthe de haies. »"
+ },
+ "t9-f31-a": {
+  "title": "Première haie",
+  "hints": [
+   "Une haie est ouverte et l'autre a poussé et s'est fermée, et tu ne le sais qu'en arrivant. Fais face à une haie et demande.",
+   "À chaque haie : tourne à gauche, et si la surprise est ouverte, avance deux fois. Puis retourne-toi à droite. Répète deux fois."
+  ],
+  "intro": "PATCH : « Tu as glissé le long de la jambe du géant jusque dans un labyrinthe. Un passage est ouvert. Demande avant de foncer dedans. »"
+ },
+ "t9-f31-b": {
+  "title": "Atterrissage en nappe",
+  "hints": [
+   "Une haie est ouverte et l'autre a poussé et s'est fermée. Fais face à une haie et demande laquelle.",
+   "À chaque haie : tourne à droite, et si la surprise est ouverte, avance deux fois. Puis retourne-toi à gauche. Répète deux fois."
+  ],
+  "intro": "PATCH : « Tu as plané sur une nappe de pique-nique et atterri sur le labyrinthe. Descends par la haie qui est ouverte. »"
+ },
+ "t9-f32": {
+  "title": "Tant que perdu",
+  "hints": [
+   "Quatre haies, et une seule est ouverte. Ça peut être n'importe laquelle.",
+   "Fais face à la première haie. Tant qu'elle n'est pas ouverte : tourner à droite, avancer, tourner à gauche. Puis passe."
+  ],
+  "intro": "VANTA : « Quatre haies. Une seule sortie. Continue de marcher, petit robot. Continue de demander. »"
+ },
+ "t9-f33": {
+  "title": "Buis chatouilleux",
+  "hints": [
+   "Trois monstres en buis. Deux dorment et restent en place. Un se réveille, rigole et s'en va.",
+   "À chacun : tourne à gauche, et s'il est réveillé, avance deux fois. Retourne-toi à droite. Répète trois fois."
+  ],
+  "intro": "PATCH : « Les monstres en buis sont chatouilleux. L'un d'eux se réveille toujours. Lequel ? Demande-lui. »"
+ },
+ "t9-f34": {
+  "title": "Chasse au bug : arroseur",
+  "hints": [
+   "L'arroseur a trempé le programme : son tant que pose la question à l'envers.",
+   "Continue d'avancer tant que la haie est fermée, pas tant qu'elle est ouverte."
+  ],
+  "intro": "PATCH : « L'arroseur de la pelouse est entré dans ton programme. Maintenant, il passe devant la haie ouverte à chaque fois. »"
+ },
+ "t9-f35-noodle": {
+  "title": "Rebondissement 2",
+  "hints": [
+   "Rebondissement deux : derrière chaque haie, il y a un fossé. Trouve la haie ouverte, puis étire-toi au-dessus.",
+   "À chaque haie : tourne à gauche, et si elle est ouverte, avance et étire-toi. Puis retourne-toi à droite."
+  ],
+  "intro": "VANTA : « REBONDISSEMENT DEUX ! Un fossé derrière chaque haie ! » NOODLE : « Un fossé. Quelle originalité. »"
+ },
+ "t9-f35-tavi": {
+  "title": "Rebondissement 2",
+  "hints": [
+   "Rebondissement deux : derrière chaque haie se tient un VANTA en carton. Trouve la haie ouverte, puis passe à coups de bonk.",
+   "À chaque haie : tourne à gauche, et si elle est ouverte, avancer, bonk, avancer, avancer. Puis retourne-toi à droite."
+  ],
+  "intro": "VANTA : « REBONDISSEMENT DEUX ! J'ai mis un MOI en carton derrière chaque haie. Tu ne passeras jamais devant MOI. » TAVI : « Regarde-moi bien. »"
+ },
+ "t9-f36": {
+  "title": "Chasse au bug : le guide",
+  "hints": [
+   "Les indications de l'épouvantail ne vérifient que les deux premières haies. Il y en a quatre.",
+   "Répète la vérification quatre fois."
+  ],
+  "intro": "PATCH : « L'épouvantail guide t'a écrit des indications. Elles marchent une fois sur deux. Les épouvantails ne sont pas forts en maths. »"
+ },
+ "t9-f37-noodle": {
+  "title": "Culs-de-sac",
+  "hints": [
+   "Le pied du géant déplace la sortie au bout gauche ou au bout droit. Demande de quel côté.",
+   "Monte en haut, puis si la surprise est allée à gauche, tourne à gauche, sinon tourne à droite. Puis avance et étire-toi."
+  ],
+  "intro": "NOODLE : « À gauche, ou à droite. D'habitude je choisis le goûter. Ce n'est pas une option ici. »"
+ },
+ "t9-f37-tavi": {
+  "title": "Culs-de-sac",
+  "hints": [
+   "Le pied du géant déplace la sortie au bout gauche ou au bout droit. Les deux bouts se ressemblent, alors demande de quel côté.",
+   "Monte en haut, puis si la surprise est allée à gauche, tourne à gauche, sinon tourne à droite. Puis avancer, bonk, avancer, avancer."
+  ],
+  "intro": "TAVI : « Deux culs-de-sac ! L'un des deux n'est pas un cul-de-sac ! Je suis un génie des labyrinthes. Je n'en ai jamais fait. »"
+ },
+ "t9-f38": {
+  "title": "Chasse au bug : le lacet du géant",
+  "hints": [
+   "Après avoir vérifié les deux côtés, le programme finit tourné du mauvais côté.",
+   "Le dernier virage doit remettre LoopBot dans l'axe du chemin : tourner à gauche, pas à droite."
+  ],
+  "intro": "PATCH : « Le géant a fait un nœud avec le labyrinthe. Des haies au-dessus et en dessous. Ton programme vérifie les deux, puis se perd. »"
+ },
+ "t9-f39-noodle": {
+  "title": "Le centre",
+  "hints": [
+   "Des haies et des buis : un passage est libre. Une haie dit ouvert, un buis dit réveillé, mais dans les deux cas ce n'est juste pas un mur.",
+   "À chaque endroit : tourne à gauche, et s'il n'y a pas de mur devant, avance et étire-toi. Retourne-toi à droite."
+  ],
+  "intro": "NOODLE : « Le centre du labyrinthe. Calme. Feuillu. Je pourrais vivre ici. »"
+ },
+ "t9-f39-tavi": {
+  "title": "Le centre",
+  "hints": [
+   "Des haies et des buis : un passage est libre. Une haie dit ouvert, un buis dit réveillé, mais dans les deux cas ce n'est juste pas un mur.",
+   "À chaque endroit : tourne à gauche, et s'il n'y a pas de mur devant, avancer, bonk, avancer, avancer. Retourne-toi à droite."
+  ],
+  "intro": "TAVI : « Le centre du labyrinthe ! Là où est le trésor ! Ou le géant. Sûrement le géant. »"
+ },
+ "t9-f40": {
+  "title": "Sortie par la boutique",
+  "hints": [
+   "Le géant tape du pied, et la sortie atterrit au bout gauche ou au bout droit du couloir du haut.",
+   "Monte tant qu'il n'y a pas de mur. Tourne du côté où la surprise est allée. Avance encore tant qu'il n'y a pas de mur."
+  ],
+  "intro": "VANTA : « Le géant est SORTI ! Il marche sur mon STUDIO ! Continuez à filmer ! »",
+  "outro": "PATCH : « Le studio de VANTA est en morceaux et les caméras tournent toujours. On revient tout de suite. »"
+ },
+ "t9-f41-a": {
+  "title": "Précédemment",
+  "hints": [
+   "Précédemment dans Fichus pour de bon : des cercueils. Celui-ci est arrivé sur un wagon. Son couvercle tombe à ta gauche ou à ta droite.",
+   "Avance jusqu'à lui, puis : if surprise_is(\"left\"), tourne à droite, sinon tourne à gauche. Puis deux pas."
+  ],
+  "intro": "VANTA : « Précédemment dans FICHUS POUR DE BON ! Des cercueils ! Des trains ! Maintenant : DES CERCUEILS DANS DES TRAINS. Tape vite, robot. »"
+ },
+ "t9-f41-b": {
+  "title": "Placard des accessoires",
+  "hints": [
+   "Un cercueil du placard des accessoires. Son couvercle tombe à ta gauche ou à ta droite.",
+   "Avance jusqu'à lui, puis : if surprise_is(\"left\"), tourne à droite, sinon tourne à gauche. Puis deux pas."
+  ],
+  "intro": "PATCH : « Tu t'es caché dans le placard des accessoires. Il est plein de cercueils. Évidemment. »"
+ },
+ "t9-f42": {
+  "title": "Chasse au bug : bêtisier",
+  "hints": [
+   "Le raté : le programme ne sait quoi faire que si la sortie va à gauche.",
+   "Ajoute le cas manquant avec sinon. Tourne à gauche ou à droite, puis fais trois pas dans les deux cas."
+  ],
+  "intro": "VANTA : « Place au bêtisier ! En voici un où le robot a oublié l'autre côté. »"
+ },
+ "t9-f43-noodle": {
+  "title": "Épisode croisé",
+  "hints": [
+   "Le yéti a amené ses amis en buis dans le train. L'un d'eux se réveille.",
+   "À chacun : tourne à gauche, et s'il est réveillé, avance et étire-toi. Retourne-toi à droite."
+  ],
+  "intro": "NOODLE : « Un épisode croisé. Le yéti dit bonjour. Il veut de la soupe. Tout le monde veut de la soupe aujourd'hui. »"
+ },
+ "t9-f43-tavi": {
+  "title": "Épisode croisé",
+  "hints": [
+   "Le yéti est contrôleur aujourd'hui, et il a amené ses amis en buis. L'un d'eux se réveille.",
+   "À chacun : tourne à gauche, et s'il est réveillé, avancer, bonk, avancer, avancer. Retourne-toi à droite."
+  ],
+  "intro": "TAVI : « C'est un ÉPISODE CROISÉ ! Le yéti est dans le train ! Les buis sont dans le train ! Je suis dans le train ! »"
+ },
+ "t9-f44": {
+  "title": "Haie dans le train",
+  "hints": [
+   "Des haies ont poussé dans les wagons, au-dessus et en dessous de l'allée. Une seule est ouverte.",
+   "À chaque endroit : regarde à gauche et passe si c'est ouvert, puis fais demi-tour, regarde et passe si c'est ouvert, puis remets-toi dans l'axe de l'allée."
+  ],
+  "intro": "PATCH : « Quelqu'un a planté le labyrinthe dans le train. VANTA appelle ça un épisode croisé. Moi, j'appelle ça du jardinage. »"
+ },
+ "t9-f45": {
+  "title": "Chasse au bug : le script",
+  "hints": [
+   "Le script de VANTA dit que la haie du milieu est toujours celle qui est ouverte. Les scripts mentent.",
+   "Vérifie chaque haie : tant qu'elle n'est pas ouverte, tourner à droite, avancer, tourner à gauche. Puis passe."
+  ],
+  "intro": "VANTA : « J'ai écrit le script moi-même. La haie du milieu s'ouvre. À chaque fois. Fais-moi confiance. »"
+ },
+ "t9-f46-noodle": {
+  "title": "Page de pub",
+  "hints": [
+   "Un mot de notre sponsor : la soupe VANTA, dans un cercueil, avec un couvercle qui tombe à gauche ou à droite. Chaque sortie a une flaque de soupe à traverser.",
+   "Avance, demande de quel côté le couvercle est tombé, tourne de l'autre côté, et étire-toi par-dessus."
+  ],
+  "intro": "NOODLE : « Une pub. J'aime les pubs. Celle-ci parle de soupe. J'aimerais de la soupe. »"
+ },
+ "t9-f46-tavi": {
+  "title": "Page de pub",
+  "hints": [
+   "Un mot de notre sponsor : la soupe VANTA, dans un cercueil, avec un couvercle qui tombe à gauche ou à droite. Chaque sortie a une boîte de soupe en carton.",
+   "Avance, demande de quel côté le couvercle est tombé, tourne de l'autre côté, et passe à coups de bonk."
+  ],
+  "intro": "VANTA : « On revient tout de suite après ce message de la SOUPE VANTA. C'est de la soupe. C'est la mienne. »"
+ },
+ "t9-f47": {
+  "title": "Chute d'audience",
+  "hints": [
+   "Quatre surprises différentes à la fois : une haie, un buis, une caisse et une autre haie. Un seul passage est libre, et chacun le dit à sa façon.",
+   "Ne demande pas ce qu'est chaque surprise. Pose la seule question à laquelle elles répondent toutes : y a-t-il un mur devant ?"
+  ],
+  "intro": "VANTA : « L'audience S'EFFONDRE. Vite, plus de surprises ! TOUTES ! »"
+ },
+ "t9-f48": {
+  "title": "Chasse au bug : le plan du partenaire",
+  "hints": [
+   "Le plan de ton partenaire est très courageux : toujours tourner à gauche. La sortie n'est pas toujours à gauche.",
+   "Demande de quel côté la surprise est allée avant de tourner."
+  ],
+  "intro": "PATCH : « Ton partenaire t'a écrit un plan. Il est courageux. Il est audacieux. Il ne marche qu'une fois sur deux. »"
+ },
+ "t9-f49-noodle": {
+  "title": "Dans les coulisses",
+  "hints": [
+   "Les coulisses : tous les décors de la saison empilés en rang. Un passage est libre, avec un trou derrière chacun.",
+   "Vérifie chaque endroit : avancer, tourner à gauche, s'il n'y a pas de mur devant alors avancer et étirer, puis tourner à droite. Répète quatre fois."
+  ],
+  "intro": "NOODLE : « Les coulisses sont poussiéreuses. J'éternue. Les axolotls ne devraient pas éternuer. »"
+ },
+ "t9-f49-tavi": {
+  "title": "Dans les coulisses",
+  "hints": [
+   "Les coulisses : tous les décors de la saison empilés en rang. Un passage est libre, et un VANTA en carton attend derrière chacun.",
+   "Vérifie chaque endroit : avancer, tourner à gauche, s'il n'y a pas de mur devant alors avancer, bonk, avancer, avancer, puis tourner à droite. Répète quatre fois."
+  ],
+  "intro": "TAVI : « Les coulisses ! Je vois les ficelles ! Et la colle ! Et un VANTA en carton ! L'HEURE DU BONK. »"
+ },
+ "t9-f50": {
+  "title": "Spécial retrouvailles",
+  "hints": [
+   "C'est encore l'étage 1, avec toute la saison par-dessus : le couvercle du cercueil, un wagon accidenté dont l'aiguillage déplace la porte, et un rocher. Mets-toi d'abord à côté du cercueil et demande de quel côté son couvercle est tombé.",
+   "Si le couvercle est tombé à gauche, le haut est bloqué : passe par le bas. Sinon passe par le haut. Avance tant qu'il n'y a pas de mur, puis tourne vers la porte et avance encore. F1, c'est cette marche."
+  ],
+  "intro": "VANTA : « Le SPÉCIAL RETROUVAILLES ! Même décor que le pilote. Même programme que la dernière fois. Qu'est-ce qui pourrait mal tourner ? »",
+  "outro": "PATCH : « Tout le studio vient de se replier comme un livre pop-up. L'audience de VANTA est à zéro. J'ai coupé le signal. Tu as réussi. »"
+ }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "t9-f43-tavi",
+  "title": "Crossover Episode",
+  "band": "finale",
+  "size": {
+    "w": 4,
+    "h": 5
+  },
+  "tiles": [
+    ".###",
+    ".qke",
+    ".qke",
+    ".qke",
+    "####"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "south"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2",
+    "bonk"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 12
+  },
+  "reference": "repeat 3 { forward turn_left if surprise_is awake { forward bonk forward forward } turn_right }",
+  "hints": [
+    "The yeti is working as a ticket inspector today, and he brought his topiary friends. One of them wakes up.",
+    "At each one: turn left, and if it is awake, forward, bonk, forward, forward. Turn back right.",
+    "repeat 3 { forward turn_left if surprise_is awake { forward bonk forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "TAVI: \"It's a CROSSOVER! The yeti is on the train! The topiaries are on the train! I'm on the train!\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 1,
+              "y": 3,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "buddy": "TAVI"
+}

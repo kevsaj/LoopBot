@@ -1,0 +1,141 @@
+{
+  "id": "t9-f35-tavi",
+  "title": "Plot Twist 2",
+  "band": "maze",
+  "size": {
+    "w": 5,
+    "h": 4
+  },
+  "tiles": [
+    "#eee#",
+    "#kkk#",
+    "#...#",
+    "....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 3,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "bonk"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 12
+  },
+  "reference": "repeat 3 { forward turn_left if surprise_is open { forward bonk forward forward } turn_right }",
+  "hints": [
+    "Plot twist two: behind every hedge stands a cardboard VANTA. Find the open hedge, then bonk your way through.",
+    "At each hedge: turn left, and if it is open, forward, bonk, forward, forward. Then turn back right.",
+    "repeat 3 { forward turn_left if surprise_is open { forward bonk forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "VANTA: \"PLOT TWIST TWO! I put a cardboard ME behind every hedge. You'll never get past ME.\" TAVI: \"Watch me.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0
+    ]
+  ],
+  "buddy": "TAVI"
+}
