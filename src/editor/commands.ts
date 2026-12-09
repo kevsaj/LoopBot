@@ -16,6 +16,8 @@ export const COMMAND_META: Record<PaletteCommand, { label: string; glyph: string
   tally_down: { label: msg('tally − 1'), glyph: '−', tone: 'count' },
   radio: { label: msg('radio'), glyph: '≋', tone: 'radio' },
   listen: { label: msg('wait for radio'), glyph: '⧗', tone: 'radio' },
+  bonk: { label: msg('bonk'), glyph: '✊', tone: 'buddy' },
+  stretch: { label: msg('stretch'), glyph: '⟷', tone: 'buddy' },
   repeat: { label: msg('repeat'), glyph: '⟳', tone: 'flow' },
   repeat_tally: { label: msg('repeat tally'), glyph: '⟳#', tone: 'flow' },
   if: { label: msg('if'), glyph: '?', tone: 'flow' },
@@ -32,7 +34,7 @@ export const PALETTE_ORDER: PaletteCommand[] = ['forward', 'turn_left', 'turn_ri
  * Heatwave's wait, Dockyard's tally and Precinct 404's radio blocks join the palette only on floors that have them, so
  * other towers never see them locked.
  */
-export const EXTRA_ORDER: PaletteCommand[] = ['wait', 'tally_up', 'tally_down', 'radio', 'listen'];
+export const EXTRA_ORDER: PaletteCommand[] = ['wait', 'tally_up', 'tally_down', 'radio', 'listen', 'bonk', 'stretch'];
 
 /** Control blocks join the palette on the floors that allow them (repeat from Floor 11, repeat tally in Dockyard). */
 export const CONTROL_ORDER: PaletteCommand[] = ['repeat', 'repeat_tally', 'while', 'if'];

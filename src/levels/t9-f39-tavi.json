@@ -1,0 +1,170 @@
+{
+  "id": "t9-f39-tavi",
+  "title": "The Centre",
+  "band": "maze",
+  "size": {
+    "w": 6,
+    "h": 4
+  },
+  "tiles": [
+    "#eeee#",
+    "#kkkk#",
+    "#.q.q#",
+    "......"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 3,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "bonk"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 15
+  },
+  "reference": "repeat 4 { forward turn_left if not wall_ahead { forward bonk forward forward } turn_right }",
+  "hints": [
+    "Hedges and topiaries: one way in is clear. A hedge says open, a topiary says awake, but both are just not a wall.",
+    "At each spot: turn left, and if there is no wall ahead, forward, bonk, forward, forward. Turn back right.",
+    "repeat 4 { forward turn_left if not wall_ahead { forward bonk forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "TAVI: \"The centre of the maze! Where the treasure is! Or the giant. Probably the giant.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      1
+    ]
+  ],
+  "buddy": "TAVI"
+}

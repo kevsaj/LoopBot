@@ -1,0 +1,172 @@
+{
+  "id": "t9-f49-tavi",
+  "title": "Behind the Scenes",
+  "band": "finale",
+  "size": {
+    "w": 6,
+    "h": 4
+  },
+  "tiles": [
+    "#eeee#",
+    "#kkkk#",
+    "#.qq.#",
+    "......"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 3,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2",
+    "bonk"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 15
+  },
+  "reference": "repeat 4 { forward turn_left if not wall_ahead { forward bonk forward forward } turn_right }",
+  "hints": [
+    "Backstage: every set from the season stacked in a row. One way through is clear, and a cardboard VANTA waits behind each.",
+    "Check each spot: forward, turn left, if no wall ahead then forward, bonk, forward, forward, then turn right. Repeat it four times.",
+    "repeat 4 { forward turn_left if not wall_ahead { forward bonk forward forward } turn_right }"
+  ],
+  "story": {
+    "intro": "TAVI: \"Backstage! I can see the strings! And the glue! And a cardboard VANTA! BONK TIME.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 1,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0
+    ]
+  ],
+  "buddy": "TAVI"
+}

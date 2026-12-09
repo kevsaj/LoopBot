@@ -1,0 +1,168 @@
+{
+  "id": "t9-f50",
+  "title": "Reunion Special",
+  "band": "finale",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "tiles": [
+    "......",
+    "#.q...",
+    "#....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 18,
+    "F1": 3
+  },
+  "par": {
+    "commands": 18,
+    "steps": 14
+  },
+  "reference": "forward turn_right forward if surprise_is left { forward turn_left F1 turn_left F1 } else { turn_left turn_left forward turn_right F1 turn_right F1 } def F1 { while not wall_ahead { forward } }",
+  "hints": [
+    "It's Floor 1 again, with the whole season piled on: the coffin lid, a crashed carriage whose switch moves the door, and a boulder. Step next to the coffin first and ask which way its lid fell.",
+    "If the lid fell left, the top is blocked: go along the bottom. Else go along the top. Walk while there is no wall, then turn toward the door and walk again. F1 is that walk.",
+    "forward turn_right forward if surprise_is left { forward turn_left F1 turn_left F1 } else { turn_left turn_left forward turn_right F1 turn_right F1 } def F1 { while not wall_ahead { forward } }"
+  ],
+  "story": {
+    "intro": "VANTA: \"The REUNION SPECIAL! Same set as the pilot. Same program as last time. What could go wrong?\"",
+    "outro": "PATCH: \"The whole studio just folded flat like a pop-up book. VANTA's ratings are zero. I cut the feed. You did it.\""
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 2,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 5,
+              "y": 2,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 5,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "kind": "boulder",
+      "at": 6,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 4,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      1
+    ]
+  ],
+  "starter": "forward forward forward forward turn_right forward forward"
+}

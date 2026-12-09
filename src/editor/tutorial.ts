@@ -98,6 +98,8 @@ const STEP_LINE: Record<Action, string> = {
   tally_down: msg('> − tally − 1: counted, no step taken'),
   radio: msg('> ≋ radio: sent a call, no step taken'),
   listen: msg('> ⧗ wait for radio: a call was in, no step taken'),
+  bonk: msg('> ✊ bonk: TAVI knocked the cutout flat'),
+  stretch: msg('> ⟷ stretch: NOODLE stretched over the gap and LoopBot rolled across'),
 };
 
 /**

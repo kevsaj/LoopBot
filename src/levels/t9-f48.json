@@ -1,0 +1,92 @@
+{
+  "id": "t9-f48",
+  "title": "Bug Hunt: The Partner's Plan",
+  "band": "finale",
+  "size": {
+    "w": 7,
+    "h": 4
+  },
+  "tiles": [
+    ".......",
+    "###.###",
+    "###.###",
+    "###.###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 3,
+    "facing": "north"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 7
+  },
+  "reference": "while not wall_ahead { forward } if surprise_is left { turn_left } else { turn_right } while not wall_ahead { forward }",
+  "hints": [
+    "Your partner's plan is very brave: always turn left. The exit is not always on the left.",
+    "Ask which way the surprise went before you turn.",
+    "while not wall_ahead { forward } if surprise_is left { turn_left } else { turn_right } while not wall_ahead { forward }"
+  ],
+  "story": {
+    "intro": "PATCH: \"Your partner wrote you a plan. It's brave. It's bold. It only works half the time.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 0,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "starter": "while not wall_ahead { forward } turn_left while not wall_ahead { forward }"
+}

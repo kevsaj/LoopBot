@@ -3,9 +3,10 @@
 import type { LevelFile } from '../sim/types';
 import { SENSORS } from '../sim/types';
 import { MAX_DEPTH, MAX_TIMES, MIN_TIMES, countBlocks, loopHeight, parseReference } from '../sim/program';
-import { FUNCTION_NAMES, PARTNER_NAMES } from '../sim/types';
+import { BUDDIES, FUNCTION_NAMES, PARTNER_NAMES, SURPRISE_KINDS } from '../sim/types';
+import { SURPRISE_SET_CHARS, outcomesOf } from '../sim/world';
 
-const TILE_CHARS = new Set(['.', '#', '_', 's', 'd', 'e', 'r', 'g', 'b', 'y', 'i', 't', 'v', 'w', 'x', 'z', 'c', 'a', 'm']);
+const TILE_CHARS = new Set(['.', '#', '_', 's', 'd', 'e', 'r', 'g', 'b', 'y', 'i', 't', 'v', 'w', 'x', 'z', 'c', 'a', 'm', 'q', 'o', 'k']);
 /** Heatwave vent tiles and the phase each one blasts on (CR-VENT). */
 const VENT_PHASE: Record<string, number> = { v: 0, w: 1, x: 2, z: 3 };
 const FACINGS = ['north', 'east', 'south', 'west'];
@@ -15,7 +16,8 @@ const GOALS = ['all_targets_filled', 'bot_on_exit', 'all_switches_on', 'all_lit'
 export function validateLevel(l: LevelFile, opts: { custom?: boolean } = {}): string[] {
   const errs: string[] = [];
   const e = (m: string) => errs.push(`${l.id ?? '?'}: ${m}`);
-  if (!opts.custom && !/^t\d+-f\d{2}$/.test(l.id)) e('id should look like t1-f03');
+  // The Wonky Keep: a partner's floor ends -tavi or -noodle, a cliffhanger's version -a or -b
+  if (!opts.custom && !/^t\d+-f\d{2}(-(tavi|noodle|a|b))?$/.test(l.id)) e('id should look like t1-f03');
   const { w, h } = l.size ?? { w: 0, h: 0 };
   if (w < 1 || h < 1 || w > 8 || h > 8) e('size must be 1 to 8 in each direction (GD-1)');
   if (l.tiles.length !== h) e(`tiles has ${l.tiles.length} rows, size.h is ${h}`);
@@ -30,7 +32,7 @@ export function validateLevel(l: LevelFile, opts: { custom?: boolean } = {}): st
     });
   }
   const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h;
-  const walkable = (x: number, y: number) => inside(x, y) && !'#_'.includes(l.tiles[y][x]);
+  const walkable = (x: number, y: number) => inside(x, y) && !'#_qok'.includes(l.tiles[y][x]);
   if (!FACINGS.includes(l.bot.facing)) e('bot.facing must be north, east, south or west');
   if (!walkable(l.bot.x, l.bot.y)) e('bot must start on a walkable tile');
   if (l.twin) {
@@ -57,6 +59,7 @@ export function validateLevel(l: LevelFile, opts: { custom?: boolean } = {}): st
     if (l.commands.includes('F3')) e("F3 is the partner's program on a partner floor, not a command");
     if (l.recursion) e('a partner floor has no recursion');
   } else if (l.commands.includes('radio') || l.commands.includes('listen')) e('radio and wait for radio need a partner');
+  checkSurprises(l, e);
   const cycle = l.ventCycle ?? 2;
   if (l.ventCycle !== undefined && (!Number.isInteger(cycle) || cycle < 2 || cycle > 4)) e('ventCycle must be 2, 3 or 4');
   l.tiles.forEach((row, y) => {
@@ -71,7 +74,9 @@ export function validateLevel(l: LevelFile, opts: { custom?: boolean } = {}): st
   if (!l.goals.length) e('at least one goal is needed');
   for (const g of l.goals) if (!GOALS.includes(g)) e(`unknown goal ${g}`);
   if (l.goals.includes('all_targets_filled') && !l.targets.length) e('all_targets_filled needs targets');
-  if (l.goals.includes('bot_on_exit') && !l.tiles.some((r) => r.includes('e'))) e('bot_on_exit needs an exit tile');
+  // (The Wonky Keep: a track switch may be what puts the exit down, CR-SURPRISE)
+  const exitLater = !!l.surprises?.some((s) => s.sides.every((d) => d.set?.some((c) => c.t === 'e')));
+  if (l.goals.includes('bot_on_exit') && !l.tiles.some((r) => r.includes('e')) && !exitLater) e('bot_on_exit needs an exit tile');
   if (l.goals.includes('all_lit') && !l.tiles.some((r) => r.includes('m'))) e('all_lit needs mosaic tiles');
   if (l.tiles.some((r) => r.includes('m')) && !l.goals.includes('all_lit')) e('mosaic tiles only mean something with the all_lit goal');
   if (!l.slots.main || l.slots.main < 1) e('slots.main is required');
@@ -92,6 +97,42 @@ export function validateLevel(l: LevelFile, opts: { custom?: boolean } = {}): st
   if (l.hints.length && l.hints.length !== 3) e('hints should be Nudge, Structure, Solution (3 entries)');
   if (l.par.commands < 1 || l.par.steps < 1) e('par values must be positive');
   return errs;
+}
+
+/** The Wonky Keep (CR-SURPRISE, CR-BONK, CR-STRETCH): surprises, outcomes and the partner blocks. */
+function checkSurprises(l: LevelFile, e: (m: string) => void) {
+  const { w, h } = l.size;
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h;
+  const surprises = l.surprises ?? [];
+  if (!surprises.length) {
+    if (l.outcomes) e('outcomes need surprises');
+    if (l.tiles.some((r) => /[qo]/.test(r))) e("tiles q and o belong to surprises; this floor has none");
+    if (l.commands.includes('if' as never) && (l.sensors ?? []).includes('surprise_is')) e('surprise_is needs surprises');
+  } else {
+    if (l.twin || l.partner) e('a floor with surprises has no twin or partner');
+    if (l.tiles.some((r) => /[vwxz]/.test(r))) e('a floor with surprises has no vents');
+    const n = outcomesOf(l).length;
+    if (n < 2 || n > 4) e(`a floor plays out 2 to 4 ways, not ${n}`);
+    for (const o of l.outcomes ?? []) if (o.length !== surprises.length || o.some((s) => s !== 0 && s !== 1)) e('each outcome gives a side (0 or 1) for every surprise');
+    if (new Set((l.outcomes ?? []).map((o) => o.join())).size !== (l.outcomes ?? []).length) e('outcomes must all differ');
+    surprises.forEach((s, i) => {
+      const at = `surprise ${i} (${s.kind})`;
+      if (!SURPRISE_KINDS.includes(s.kind)) e(`${at}: unknown kind`);
+      if (!inside(s.x, s.y)) e(`${at}: off the board`);
+      if (s.sides?.length !== 2) e(`${at}: needs exactly two sides`);
+      if (s.at !== undefined && (!Number.isInteger(s.at) || s.at < 1)) e(`${at}: at must be a step from 1`);
+      if (s.sides?.[0]?.name === s.sides?.[1]?.name) e(`${at}: its two sides need different names`);
+      for (const side of s.sides ?? [])
+        for (const c of side.set ?? []) {
+          if (!inside(c.x, c.y)) e(`${at}: sets a tile off the board`);
+          if (!SURPRISE_SET_CHARS.has(c.t)) e(`${at}: can't set tile '${c.t}'`);
+        }
+    });
+  }
+  if (l.buddy !== undefined && !BUDDIES.includes(l.buddy)) e(`buddy must be one of ${BUDDIES.join(', ')}`);
+  if (l.commands.includes('bonk') && l.buddy !== 'TAVI') e('bonk is TAVI\'s block, for TAVI floors only');
+  if (l.commands.includes('stretch') && l.buddy !== 'NOODLE') e('stretch is NOODLE\'s block, for NOODLE floors only');
+  if (l.tiles.some((r) => r.includes('k')) && !l.commands.includes('bonk')) e('a cutout (k) needs bonk on the floor');
 }
 
 /** A program in reference format only uses the floor's commands and sensors, and nests no deeper than the editor. */
@@ -132,6 +173,10 @@ function checkProgram(l: LevelFile, name: string, text: string, e: (m: string) =
       const sensor = words[i + 1] === 'not' ? words[(i += 2)] : words[(i += 1)];
       if (!sensors.has(sensor)) e(`${name} asks '${sensor}', which this floor's sensors do not include`);
       if (sensor === 'tile_is') i++; // the colour
+      if (sensor === 'surprise_is') {
+        const v = words[++i];
+        if (!(l.surprises ?? []).some((s) => s.sides.some((d) => d.name === v))) e(`${name} asks surprise_is ${v}, which no surprise here can be`);
+      }
       continue;
     }
     if (!l.commands.includes(word as never)) e(`${name} uses '${word}', which this floor does not allow`);

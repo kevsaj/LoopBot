@@ -3,14 +3,14 @@
 
 import { ACTIONS, BY_TALLY, FREE_ACTIONS, MAX_CALL_DEPTH } from './types';
 import type { Action, LevelFile, World } from './types';
-import { applyAction, applyBoth, asTwin, cloneWorld, createWorld, goalsMet, parked, worldKey } from './world';
+import { applyAction, applyBoth, asTwin, cloneWorld, createWorld, createSolverWorld, goalsMet, outcomesOf, parked, worldKey } from './world';
 import { STEP_LIMIT, TICK_LIMIT } from './interpreter';
 
 export function shortestActionPath(level: LevelFile, maxStates = 200_000, from?: World): Action[] | null {
   // Counting never moves LoopBot or costs a step, so it is never part of a shortest path.
   const allowed = ACTIONS.filter((a) => level.commands.includes(a) && !FREE_ACTIONS.has(a));
   // `from`: search on from a world part way through (the first floors' "show me the next step").
-  const start = from ? cloneWorld(from) : createWorld(level);
+  const start = from ? cloneWorld(from) : createSolverWorld(level);
   if (goalsMet(start)) return [];
   const seen = new Set([worldKey(start)]);
   let frontier = [{ world: start, path: [] as Action[] }];
@@ -32,6 +32,14 @@ export function shortestActionPath(level: LevelFile, maxStates = 200_000, from?:
     frontier = next;
   }
   return null;
+}
+
+/**
+ * The Wonky Keep (CR-SURPRISE): the fewest steps to clear each outcome on its own. A program with
+ * if and while can react to the way a surprise went, so the most of these is a lower bound for it.
+ */
+export function shortestEachOutcome(level: LevelFile, maxStates = 200_000): Array<number | null> {
+  return outcomesOf(level).map((_, i) => shortestActionPath(level, maxStates, createWorld(level, i))?.length ?? null);
 }
 
 /**
@@ -203,7 +211,7 @@ function usefulActions(level: LevelFile): Action[] {
   const hasBoxes = w.boxes.some((row) => row.some((n) => n > 0));
   const hasSwitch = w.tiles.some((row) => row.some((t) => t.type === 'switch'));
   // Waiting only ever helps while a vent is counting down.
-  const hasVents = w.ventCycle > 0;
+  const hasVents = w.ventCycle > 0 || !!w.surprises?.some((s) => s.at !== undefined);
   // Boxes can be stacked, so any floor with boxes may have steps to jump.
   let steps = hasBoxes;
   for (let y = 0; y < w.h; y++)
@@ -224,6 +232,9 @@ function usefulActions(level: LevelFile): Action[] {
     // Radio calls only mean something between two programs (CR-RADIO), which this search never writes.
     radio: false,
     listen: false,
+    // The Wonky Keep: bonk needs a cutout to knock flat, stretch a gap to reach over
+    bonk: w.tiles.some((row) => row.some((t) => t.prop === 'cutout')),
+    stretch: true,
   };
   return ACTIONS.filter((a) => level.commands.includes(a) && can[a]);
 }
@@ -266,7 +277,7 @@ function smallest(level: LevelFile, maxSize: number, maxDepth: number, limits: {
   const loops = level.commands.includes('repeat') || level.commands.includes('repeat_tally') ? maxDepth : 0;
   const hasF1 = level.commands.includes('F1');
   const hasF2 = hasF1 && level.commands.includes('F2');
-  const start = createWorld(level);
+  const start = createSolverWorld(level);
   const memos = new Map<string, Memo>();
   const memoFor = (atoms: Atom[]) => {
     const k = atoms.join(',');

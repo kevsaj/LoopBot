@@ -1,0 +1,79 @@
+{
+  "id": "t9-f29-noodle",
+  "title": "Summit Fever",
+  "band": "mountain",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    "._.._..",
+    "###q##.",
+    "e._.._."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "F1",
+    "F2",
+    "stretch"
+  ],
+  "slots": {
+    "main": 8,
+    "F1": 3,
+    "F2": 3
+  },
+  "par": {
+    "commands": 10,
+    "steps": 12
+  },
+  "reference": "F2 turn_right forward forward turn_right F2 def F1 { stretch forward } def F2 { F1 F1 }",
+  "hints": [
+    "A snowman sits in the only gap in the middle. He might wander off. He might not.",
+    "Go the long way round: along the top, down the far side, back along the bottom. F1 is stretch, forward. F2 is F1 twice.",
+    "F2 turn_right forward forward turn_right F2 def F1 { stretch forward } def F2 { F1 F1 }"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Up here the air is thin. My gills are confused. Let's keep moving.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

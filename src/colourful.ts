@@ -182,7 +182,7 @@ export const CANDY_CONFETTI = ['#ff3d86', '#3a7bff', '#2fcf4f', '#a645ff', '#ff8
  * The bands in tower order. Each band takes the next flavour round the list, so neighbouring bands
  * never share one and every tower shows off all six.
  */
-export const BAND_ORDER = 'lobby maintenance workshop control rooftop frostgate glacier signal aurora summit dunegate furnace bazaar mirage crown ferry garden loom lantern pinnacle quay crane ropewalk office crest atrium skybridge batik mirror twintops tessera fernhall cloister nautilus canopy frontdesk evidence briefing cells watchtower brickyard lapisgate gardens starstair cloudtop'.split(' ');
+export const BAND_ORDER = 'lobby maintenance workshop control rooftop frostgate glacier signal aurora summit dunegate furnace bazaar mirage crown ferry garden loom lantern pinnacle quay crane ropewalk office crest atrium skybridge batik mirror twintops tessera fernhall cloister nautilus canopy frontdesk evidence briefing cells watchtower crypt train mountain maze finale brickyard lapisgate gardens starstair cloudtop'.split(' ');
 
 /** Which flavour a band wears. Fixed per band, so a band always looks the same. */
 export function flavourOf(band: string): number {

@@ -92,6 +92,7 @@ const SENSOR_LABEL: Record<Sensor, string> = {
   tile_is: msg('tile is (colour)'),
   heat_ahead: msg('heat ahead'),
   facing_north: msg('facing north'),
+  surprise_is: msg('surprise is'),
 };
 
 const ARROW = { north: '▲', east: '▶', south: '▼', west: '◀' };

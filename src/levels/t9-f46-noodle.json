@@ -1,0 +1,96 @@
+{
+  "id": "t9-f46-noodle",
+  "title": "Commercial Break",
+  "band": "finale",
+  "size": {
+    "w": 4,
+    "h": 7
+  },
+  "tiles": [
+    "#e##",
+    "#_##",
+    "#.##",
+    "..q#",
+    "#.##",
+    "#_##",
+    "#e##"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 3,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2",
+    "stretch"
+  ],
+  "slots": {
+    "main": 8,
+    "F1": 4
+  },
+  "par": {
+    "commands": 6,
+    "steps": 4
+  },
+  "reference": "forward if surprise_is left { turn_right } else { turn_left } forward stretch",
+  "hints": [
+    "A word from our sponsor: VANTA-brand soup, in a coffin, with a lid that falls left or right. Each way out has a soup spill to cross.",
+    "Walk up, ask which way the lid fell, turn the other way, and stretch over.",
+    "forward if surprise_is left { turn_right } else { turn_left } forward stretch"
+  ],
+  "story": {
+    "intro": "NOODLE: \"An advert. I like adverts. This one is about soup. I would like soup.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 2,
+      "y": 3,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 1,
+              "y": 4,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

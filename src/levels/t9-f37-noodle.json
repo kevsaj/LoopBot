@@ -1,0 +1,90 @@
+{
+  "id": "t9-f37-noodle",
+  "title": "Dead Ends",
+  "band": "maze",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    "._..._.",
+    "###.###",
+    "###.###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 2,
+    "facing": "north"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "stretch"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 5
+  },
+  "reference": "forward forward if surprise_is left { turn_left } else { turn_right } forward stretch",
+  "hints": [
+    "The giant's foot moves the exit to the left end or the right end. Ask which way it went.",
+    "Up to the top, then if the surprise went left, turn left, else turn right. Then forward and stretch.",
+    "forward forward if surprise_is left { turn_left } else { turn_right } forward stretch"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Left, or right. I usually pick snack. That's not an option here.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 0,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

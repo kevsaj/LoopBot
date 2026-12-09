@@ -1,0 +1,92 @@
+{
+  "id": "t9-f41-a",
+  "title": "Previously On",
+  "band": "finale",
+  "size": {
+    "w": 4,
+    "h": 5
+  },
+  "tiles": [
+    "#e##",
+    "#.##",
+    "..q#",
+    "#.##",
+    "#e##"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2"
+  ],
+  "slots": {
+    "main": 8,
+    "F1": 4
+  },
+  "par": {
+    "commands": 6,
+    "steps": 4
+  },
+  "reference": "forward if surprise_is left { turn_right } else { turn_left } forward forward",
+  "hints": [
+    "Previously on Totally Doomed: coffins. This one rode in on a train carriage. Its lid falls left or right of you.",
+    "Walk up to it, then: if surprise_is(\"left\"), turn right, else turn left. Then two steps.",
+    "forward if surprise_is left { turn_right } else { turn_left } forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"Previously on TOTALLY DOOMED! Coffins! Trains! Now: COFFINS ON TRAINS. Type fast, robot.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 2,
+      "y": 2,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 1,
+              "y": 3,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

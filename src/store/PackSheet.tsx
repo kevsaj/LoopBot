@@ -77,6 +77,17 @@ export const PACK_INFO: Record<PackId, PackInfo> = {
       { icon: '🎬', title: msg('A squad of new friends'), text: msg('DASH, BULWARK, ROOK and Captain LEDGER, a heist on Heist Night, and new precinct music.') },
     ],
   },
+  misadventure: {
+    title: msg('Misadventure'),
+    tower: msg('The Wonky Keep'),
+    lede: msg("Tower 9 is the set of VANTA's reality show, Totally Doomed! Pick a partner and get ready for surprises."),
+    perks: [
+      { icon: '🏰', title: msg('50 new floors, two ways up'), text: msg('Climb with TAVI or NOODLE: each partner has 15 floors of their own, and four story choices change the way.') },
+      { icon: '🎲', title: msg('Surprise tiles'), text: msg('Coffins, trapdoors, runaway carriages and boulders. Write one program that works whichever way they go.') },
+      { icon: '🤜', title: msg('Two new blocks'), text: msg("TAVI's bonk knocks props flat. NOODLE's stretch reaches over gaps.") },
+      { icon: '📺', title: msg('A new season'), text: msg('Five episodes, a cliffhanger after each, and the other partner waiting for season two.') },
+    ],
+  },
   overflow: {
     title: msg('Overflow'),
     tower: msg('Overflow'),

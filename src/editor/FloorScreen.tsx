@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Condition, LevelFile, PaletteCommand, PartnerName, Routine, World } from '../sim/types';
 import { FUNCTION_NAMES, PARTNER_ROUTINE } from '../sim/types';
-import { Runner } from '../sim/interpreter';
+import { Runner, runAllOutcomes } from '../sim/interpreter';
 import type { Outcome } from '../sim/interpreter';
-import { createWorld } from '../sim/world';
+import { createWorld, outcomeNames, outcomesOf } from '../sim/world';
+import { LUCKY_UNLOCKS_UNTIL, seedReunion } from '../levels/keep';
 import type { Spot } from '../sim/program';
 import { MAX_DEPTH, canPlace, countBlocks, countCommands, findBlock, listAt, makeBlock, spotOf, toCode } from '../sim/program';
 import type { Block } from '../sim/types';
@@ -155,6 +156,8 @@ export function stars(level: LevelFile, commands: number, steps: number) {
 }
 
 export function FloorScreen({ level, floorNumber, floorCount, progress, setProgress, onGo, onTower, daily, custom, overflow }: Props) {
+  // The Wonky Keep's finale starts from the player's own Floor 1 program
+  useState(() => seedReunion(level.id));
   const editor = useEditor(level.id, level.starter);
   const { program } = editor.state;
   // The questions if and while can ask here: wall ahead always, plus the floor's own sensors.
@@ -163,6 +166,9 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     for (const sensor of ['wall_ahead', ...(level.sensors ?? [])] as const) {
       if (sensor === 'tile_is') {
         for (const colour of ['r', 'g', 'b', 'y'] as const) if (level.tiles.some((row) => row.includes(colour))) out.push({ sensor, colour });
+      } else if (sensor === 'surprise_is') {
+        // The Wonky Keep: one choice per way the floor's surprises can go
+        for (const value of new Set((level.surprises ?? []).flatMap((s) => s.sides.map((d) => d.name)))) out.push({ sensor, value });
       } else if (!out.some((c) => c.sensor === sensor)) out.push({ sensor });
     }
     return out;
@@ -200,6 +206,15 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   const [crashId, setCrashId] = useState<string | null>(null);
   const [terminal, setTerminal] = useState<string>(() => level.story.intro ?? t('> ready'));
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  // The Wonky Keep (CR-SURPRISE): the dice pick one outcome to show; after the run the program is
+  // checked in every outcome, one chip each. A chip replays its outcome.
+  const keep = (level.surprises?.length ?? 0) > 0;
+  const outcomeCount = useMemo(() => (keep ? outcomesOf(level).length : 1), [keep, level]);
+  const forcedOutcome = useRef<number | null>(null);
+  const [shownOutcome, setShownOutcome] = useState(0);
+  const [checks, setChecks] = useState<Outcome[] | null>(null);
+  /** A clear in the outcome shown that fails in another: worth 1 star at most (Lucky clear). */
+  const [lucky, setLucky] = useState(false);
   const [showResults, setShowResults] = useState(false);
   // Best stars before the latest clear, so the results card can say "New best!".
   const [prevBest, setPrevBest] = useState(0);
@@ -255,6 +270,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       setCrashId(null);
       setOutcome(null);
       setShowResults(false);
+      setChecks(null);
+      setLucky(false);
       setBoard({ world: createWorld(level), stepMs: 0 });
       if (!quiet) setTerminal(t('> reset'));
     },
@@ -279,7 +296,12 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   const stepOnce = useCallback(() => {
     if (!runner.current || runner.current.done) {
       window.clearTimeout(resultsTimer.current);
-      runner.current = new Runner(program, level);
+      const pick = keep ? (forcedOutcome.current ?? Math.floor(Math.random() * outcomeCount)) : 0;
+      forcedOutcome.current = null;
+      setShownOutcome(pick);
+      setChecks(null);
+      setLucky(false);
+      runner.current = new Runner(program, level, pick);
       fx.voice('ready');
       setOutcome(null);
       setCrashId(null);
@@ -322,9 +344,15 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           }
         : {}),
     });
+    // The Wonky Keep: every outcome counts, so a clear is judged on the slowest one
+    const all = o && keep ? runAllOutcomes(program, level) : null;
+    const allClear = !all || all.every((x) => x.status === 'cleared');
+    const judged = all && allClear ? Math.max(...all.map((x) => x.steps)) : (o?.steps ?? 0);
     if (o) {
       setPlaying(false);
       setOutcome(o);
+      setChecks(all);
+      setLucky(o.status === 'cleared' && !allClear);
       const v = visit.current;
       v.runs += 1;
       track({ type: 'run', floor: level.id, result: o.status, commands: countCommands(program), steps: o.steps, run: v.runs });
@@ -340,8 +368,22 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
         fx.voice('uhoh', 0.35 + bump / 1000);
         fail();
       } else if (o.status === 'cleared') {
-        const s = stars(level, countCommands(program), o.steps);
-        setTerminal(tn(o.steps, '> floor cleared in {n} step', '> floor cleared in {n} steps'));
+        const s = allClear ? stars(level, countCommands(program), judged) : 1;
+        // Episode 3 on, a lucky clear doesn't open the next floor: it must work every way
+        const noLuck = !allClear && floorNumber > LUCKY_UNLOCKS_UNTIL && !customRef.current && !overflowRef.current && !dailyRef.current;
+        setTerminal(
+          allClear
+            ? tn(o.steps, '> floor cleared in {n} step', '> floor cleared in {n} steps')
+            : noLuck
+              ? t('> lucky! The dice were kind, but another outcome fails. From Episode 3 on, it has to work every way.')
+              : t('> lucky clear! Another outcome fails, so it is worth 1 star. Make it work every way for more.'),
+        );
+        if (noLuck) {
+          fx.denied();
+          setMissed((n) => n + 1);
+          fail();
+          return;
+        }
         // The fanfare waits for LoopBot to land on the lift.
         const land = landMs(SPEEDS[speed].ms);
         fx.win(land);
@@ -362,10 +404,11 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           const c = countCommands(program);
           const was = progressRef.current.underPar?.[level.id];
           // Under par means the par is too loose, so each new best is worth a look in the stats.
-          if (beatsPar(level.par, c, o.steps) && (was === undefined || c < was)) track({ type: 'under_par', floor: level.id, commands: c, steps: o.steps });
+          const under = allClear && beatsPar(level.par, c, judged);
+          if (under && (was === undefined || c < was)) track({ type: 'under_par', floor: level.id, commands: c, steps: judged });
           setProgress((p) => {
             const next = recordClear(p, level.id, s);
-            return beatsPar(level.par, c, o.steps) ? recordUnderPar(next, level.id, c) : next;
+            return under ? recordUnderPar(next, level.id, c) : next;
           });
           maybeAskForReview(level.id, s, SPEEDS[speed].ms + 4500);
         }
@@ -391,7 +434,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     } else if (!ev) {
       setPlaying(false);
     }
-  }, [program, level, speed, setProgress, fail]);
+  }, [program, level, speed, setProgress, fail, keep, outcomeCount, floorNumber]);
 
   // Run loop
   const stepRef = useRef(stepOnce);
@@ -591,7 +634,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     add(cmd);
   };
   const status = outcome?.status ?? (playing ? 'running' : steps > 0 ? 'paused' : 'ready');
-  const earned = outcome?.status === 'cleared' ? stars(level, total, outcome.steps) : 0;
+  const keepSteps = checks && checks.every((x) => x.status === 'cleared') ? Math.max(...checks.map((x) => x.steps)) : null;
+  const earned = outcome?.status === 'cleared' ? (lucky ? 1 : stars(level, total, keepSteps ?? outcome.steps)) : 0;
   const tut = tutorialStep({
     enabled: progress.tutorial,
     floorId: level.id,
@@ -740,6 +784,29 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
             </div>
           )}
           <Terminal text={terminal} status={status} />
+          {checks && checks.length > 1 && (
+            <ul className="keep-outcomes" aria-label={t('Every way the surprises can go')}>
+              {checks.map((c, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className={`${c.status === 'cleared' ? 'ok' : 'bad'}${i === shownOutcome ? ' shown' : ''}`}
+                    aria-label={t('{way}: {result}. Replay this one.', { way: outcomeNames(level, i).map((n) => t(n)).join(', '), result: c.status === 'cleared' ? t('clears') : t('fails') })}
+                    onClick={() => {
+                      fx.tap();
+                      reset(true);
+                      forcedOutcome.current = i;
+                      setTerminal(t('> replaying: {way}', { way: outcomeNames(level, i).map((n) => t(n)).join(' · ') }));
+                      setPlaying(true);
+                    }}
+                  >
+                    <span aria-hidden="true">{c.status === 'cleared' ? '✓' : '✗'}</span>
+                    <span aria-hidden="true">{outcomeNames(level, i).map((n) => t(n)).join(' · ')}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -918,7 +985,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           earned={earned}
           prevBest={prevBest}
           commands={total}
-          steps={outcome.steps}
+          steps={keepSteps ?? outcome.steps}
           par={level.par}
           outro={level.story.outro}
           onClose={() => setShowResults(false)}

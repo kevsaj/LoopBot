@@ -541,13 +541,76 @@ export const PRECINCT_INTERLUDES: Record<number, Interlude> = {
       { scene: 'elevator', who: 'LEDGER', text: msg('For the record, I let VANTA in. It robbed a decoy vault. The real files never left my desk. Labelled.') },
       { scene: 'meet', who: 'DASH', text: msg('Heist Night winners: LoopBot and DASH! Nobody wins it alone. I am not crying. BULWARK is crying.') },
       { scene: 'meet', who: 'PATCH', text: msg('Two programs, each with its own job, talking at just the right moment. That is how code works together.') },
-      { scene: 'next', text: msg("Tower 8 cleared. VANTA is heading for the Builders' ziggurat.") },
+      { scene: 'next', text: msg('Tower 8 cleared. VANTA is heading for a TV studio in a very wonky castle.') },
+    ],
+    next: 'MISADVENTURE',
+  },
+};
+
+/**
+ * Tower 9, the Wonky Keep in Misadventure: the set of VANTA's reality show, "Totally Doomed!",
+ * where VANTA rolls dice to decide what goes wrong. LoopBot climbs with a partner, TAVI (a kid
+ * knight in a saucepan helmet) or NOODLE (a stretchy axolotl), picked at the door. These calls
+ * are the same for both, so the partner is never named; the cliffhanger choice follows each one.
+ */
+export const KEEP_INTERLUDES: Record<number, Interlude> = {
+  10: {
+    kind: 'radio',
+    id: 't9-after-10',
+    heading: msg('Next: Episode 2, the Train'),
+    lines: [
+      V(msg('That was Episode One of TOTALLY DOOMED! The ratings are... fine. Need more doom.')),
+      P(msg("LoopBot, PATCH here. The crypt's back door opens onto a railway platform. A train is pulling in.")),
+      P(msg('From now on you get repeat. Surprises still go both ways, so test your loop against all of them.')),
+      V(msg('After the break: a train with no driver. I wonder who rolled THAT.')),
+    ],
+  },
+  20: {
+    kind: 'radio',
+    id: 't9-after-20',
+    heading: msg('Next: Episode 3, the Mountain'),
+    lines: [
+      P(msg("The train stopped. It is a mountain. Nobody knows why the train is now a mountain.")),
+      V(msg('Plot twist! Viewers love a plot twist. Also avalanches.')),
+      P(msg('Functions are back up here. And from this episode on, a lucky run only opens the next floor if it works every way.')),
+      V(msg('No more luck, little bot. The dice are watching.')),
+    ],
+  },
+  30: {
+    kind: 'radio',
+    id: 't9-after-30',
+    heading: msg('Next: Episode 4, the Hedge Maze'),
+    lines: [
+      P(msg('Past the summit there is a hedge maze, and the hedges move. Some of them have faces.')),
+      P(msg('Good news: in the maze you can ask which way a surprise went. Use if and while to react to it.')),
+      V(msg('Bad news: my topiary monsters are huggers. Very strong huggers. Ratings through the roof!')),
+    ],
+  },
+  40: {
+    kind: 'radio',
+    id: 't9-after-40',
+    heading: msg('Next: Episode 5, the Finale'),
+    lines: [
+      V(msg('Welcome to the season finale of TOTALLY DOOMED! Live! In the studio! With every disaster at once!')),
+      P(msg('This is it, LoopBot. The studio is at the top of the keep, and typing is back on.')),
+      P(msg('VANTA has one last trick for Floor 50. Keep your very first program handy.')),
+    ],
+  },
+  50: {
+    kind: 'ending',
+    id: 't9-ending',
+    panels: [
+      { scene: 'lights', text: msg('The studio lights go up. The audience of cardboard cutouts goes absolutely wild.') },
+      { scene: 'escape', who: 'VANTA', text: msg('Cancelled? CANCELLED? After one season? Fine. I know a tower that never ends.') },
+      { scene: 'elevator', who: 'PATCH', text: msg("One program that works however the dice fall. That's what testing every case is for.") },
+      { scene: 'meet', who: 'VANTA', text: msg('Season two is already filming, by the way. With the OTHER partner. You are welcome.') },
+      { scene: 'next', text: msg("Tower 9 cleared. VANTA is heading for the Builders' ziggurat.") },
     ],
     next: 'OVERFLOW',
   },
 };
 
-const TOWER_INTERLUDES: Record<number, Record<number, Interlude>> = { 1: INTERLUDES, 2: FROSTLINE_INTERLUDES, 3: HEATWAVE_INTERLUDES, 4: TWIST_INTERLUDES, 5: DOCKYARD_INTERLUDES, 6: TWINSPIRES_INTERLUDES, 7: FRACTAL_INTERLUDES, 8: PRECINCT_INTERLUDES };
+const TOWER_INTERLUDES: Record<number, Record<number, Interlude>> = { 1: INTERLUDES, 2: FROSTLINE_INTERLUDES, 3: HEATWAVE_INTERLUDES, 4: TWIST_INTERLUDES, 5: DOCKYARD_INTERLUDES, 6: TWINSPIRES_INTERLUDES, 7: FRACTAL_INTERLUDES, 8: PRECINCT_INTERLUDES, 9: KEEP_INTERLUDES };
 
 const KEY = 'loopbot.interludes';
 

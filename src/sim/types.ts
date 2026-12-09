@@ -9,7 +9,12 @@ export type Facing = 'north' | 'east' | 'south' | 'west';
 /** 'vent' (Heatwave): a heat vent that blasts on a timer; LoopBot can't be on it when it fires (CR-VENT). */
 /** 'spinner' (Twist): a turntable that turns LoopBot a quarter turn as it arrives (CR-SPIN). */
 /** 'mosaic' (Fractal): a dark mosaic tile that lights up for good once LoopBot stands on it (CR-MOSAIC). */
-export type TileType = 'floor' | 'wall' | 'gap' | 'switch' | 'door' | 'exit' | 'ice' | 'thin' | 'vent' | 'spinner' | 'mosaic';
+/**
+ * 'prop' (The Wonky Keep): a set piece that stands in the way like a wall: a surprise that hasn't
+ * gone off yet (a coffin, a mystery crate, a hedge), what a surprise left behind (a fallen lid, a
+ * boulder), or a cardboard cutout that TAVI can bonk flat (CR-SURPRISE, CR-BONK).
+ */
+export type TileType = 'floor' | 'wall' | 'gap' | 'switch' | 'door' | 'exit' | 'ice' | 'thin' | 'vent' | 'spinner' | 'mosaic' | 'prop';
 
 export type Colour = 'r' | 'g' | 'b' | 'y';
 
@@ -22,7 +27,46 @@ export interface Tile {
   phase?: number;
   /** Spinners only: 1 turns LoopBot clockwise (right), -1 anticlockwise (left). */
   spin?: 1 | -1;
+  /**
+   * The Wonky Keep: what is drawn on the tile. On a surprise tile, the surprise's kind; on a tile a
+   * surprise changed, the kind that changed it (with `left` set); 'cutout' for a bonkable cutout.
+   */
+  prop?: SurpriseKind | 'cutout';
+  /** The Wonky Keep: this tile is what a surprise left behind when it went off. */
+  left?: boolean;
 }
+
+/**
+ * The Wonky Keep (CR-SURPRISE): the kinds of surprise. Each one has two sides, and each side may
+ * change tiles when the surprise goes off: a coffin lid falls one way or the other, a trapdoor
+ * holds or opens, a track switch moves the exit, a mystery crate is empty or full of cows, a
+ * boulder lands on one tile or another, a snow ledge holds or crumbles, a hedge stays open or grows
+ * shut, a topiary sleeps or shuffles away.
+ */
+export type SurpriseKind = 'coffin' | 'trapdoor' | 'track' | 'crate' | 'boulder' | 'ledge' | 'hedge' | 'topiary';
+export const SURPRISE_KINDS: readonly SurpriseKind[] = ['coffin', 'trapdoor', 'track', 'crate', 'boulder', 'ledge', 'hedge', 'topiary'];
+
+/** One way a surprise can go: its name (what surprise_is asks about) and the tiles it changes. */
+export interface SurpriseSide {
+  name: string;
+  /** Tiles that change when it goes off: t is a tile character (o is what the surprise left, a lid or a boulder). */
+  set?: Array<Pos & { t: string; box?: number }>;
+}
+
+/**
+ * A surprise on a Wonky Keep floor (CR-SURPRISE). It goes off on step `at` if that is set; else
+ * when LoopBot stands on its tile (`on`), or else when LoopBot is on it or next to it.
+ */
+export interface Surprise extends Pos {
+  kind: SurpriseKind;
+  at?: number;
+  on?: boolean;
+  sides: [SurpriseSide, SurpriseSide];
+}
+
+/** The two partners of the Wonky Keep. TAVI bonks, NOODLE stretches. */
+export type Buddy = 'TAVI' | 'NOODLE';
+export const BUDDIES: readonly Buddy[] = ['TAVI', 'NOODLE'];
 
 /** 'wait' (Heatwave): LoopBot stays put for one step, to let a vent blast pass. */
 /**
@@ -34,7 +78,12 @@ export interface Tile {
  * other bot, and listen ("wait for radio") holds until a call has arrived, then uses it up. A radio
  * call is instant; waiting for one costs a step for every step spent waiting.
  */
-export type Action = 'forward' | 'jump' | 'turn_left' | 'turn_right' | 'pick_up' | 'drop' | 'activate' | 'wait' | 'tally_up' | 'tally_down' | 'radio' | 'listen';
+/**
+ * 'bonk' and 'stretch' (The Wonky Keep, CR-BONK and CR-STRETCH): TAVI bonks the cutout ahead flat
+ * so LoopBot can roll over it; NOODLE stretches over the one-tile gap ahead and LoopBot rolls
+ * across, two tiles in one step.
+ */
+export type Action = 'forward' | 'jump' | 'turn_left' | 'turn_right' | 'pick_up' | 'drop' | 'activate' | 'wait' | 'tally_up' | 'tally_down' | 'radio' | 'listen' | 'bonk' | 'stretch';
 
 export const ACTIONS: readonly Action[] = [
   'forward',
@@ -49,6 +98,8 @@ export const ACTIONS: readonly Action[] = [
   'tally_down',
   'radio',
   'listen',
+  'bonk',
+  'stretch',
 ];
 
 /**
@@ -86,14 +137,20 @@ export const MAX_CALL_DEPTH = 9;
 
 /** heat_ahead (Heatwave): the tile ahead is a vent that will be blasting if LoopBot steps onto it now. */
 /** facing_north (Twist): LoopBot faces north, the way the compass on the board points. */
-export type Sensor = 'wall_ahead' | 'box_ahead' | 'carrying' | 'on_target' | 'on_switch' | 'tile_is' | 'heat_ahead' | 'facing_north';
-export const SENSORS: readonly Sensor[] = ['wall_ahead', 'box_ahead', 'carrying', 'on_target', 'on_switch', 'tile_is', 'heat_ahead', 'facing_north'];
+/**
+ * surprise_is (The Wonky Keep): the surprise on the tile ahead went the named way, once it has gone
+ * off; with none there, the last surprise that went off (CR-SURPRISE).
+ */
+export type Sensor = 'wall_ahead' | 'box_ahead' | 'carrying' | 'on_target' | 'on_switch' | 'tile_is' | 'heat_ahead' | 'facing_north' | 'surprise_is';
+export const SENSORS: readonly Sensor[] = ['wall_ahead', 'box_ahead', 'carrying', 'on_target', 'on_switch', 'tile_is', 'heat_ahead', 'facing_north', 'surprise_is'];
 
 export interface Condition {
   sensor: Sensor;
   not?: boolean;
   /** Only for tile_is. */
   colour?: Colour;
+  /** Only for surprise_is: the side's name, like "open". */
+  value?: string;
 }
 
 /** A program is a tree of blocks (CR-4 to CR-7). Every block has a stable id for highlighting. */
@@ -177,6 +234,15 @@ export interface LevelFile {
    * other radio calls (CR-RADIO). `who` names the partner, DASH when not set.
    */
   partner?: Pos & { facing: Facing; who?: PartnerName };
+  /**
+   * The Wonky Keep (CR-SURPRISE): surprises that go one of two ways. A floor plays out in each
+   * combination listed in `outcomes` (one side index per surprise; all of them when not set, at
+   * most 4), and a program has to clear every one to clear the floor for real.
+   */
+  surprises?: Surprise[];
+  outcomes?: number[][];
+  /** The Wonky Keep: the partner this floor was built for (its special block is in commands). */
+  buddy?: Buddy;
 }
 
 export interface Bot {
@@ -216,4 +282,20 @@ export interface World {
   /** Fractal: mosaic tiles that have been lit, keyed "x,y" (CR-MOSAIC). Empty on other floors. */
   lit: Record<string, boolean>;
   goals: Goal[];
+  /** The Wonky Keep: the surprises as they go in this outcome (never changes during a run). */
+  surprises?: Array<Surprise & { side: number }>;
+  /** The Wonky Keep: which surprises have gone off, by index. */
+  revealed?: boolean[];
+  /** The Wonky Keep: the index of the last surprise to go off, or -1 (surprise_is reads it). */
+  lastSurprise?: number;
+  /** The Wonky Keep: which outcome of the floor this world plays (0 when there are no surprises). */
+  outcome?: number;
+  /** The Wonky Keep: cutouts bonked flat, keyed "x,y" (CR-BONK). */
+  bonked?: Record<string, boolean>;
+  /**
+   * The Wonky Keep, solver only: the floor's other outcomes, each taking the same actions in step
+   * (the Twin Spires pattern grown from 2 copies to N). `done` marks a copy that has cleared.
+   */
+  alts?: World[];
+  done?: boolean;
 }

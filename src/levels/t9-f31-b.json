@@ -1,0 +1,111 @@
+{
+  "id": "t9-f31-b",
+  "title": "Blanket Drop",
+  "band": "maze",
+  "size": {
+    "w": 4,
+    "h": 3
+  },
+  "tiles": [
+    "....",
+    "#..#",
+    "#ee#"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1"
+  ],
+  "slots": {
+    "main": 9,
+    "F1": 4
+  },
+  "par": {
+    "commands": 7,
+    "steps": 7
+  },
+  "reference": "repeat 2 { forward turn_right if surprise_is open { forward forward } turn_left }",
+  "hints": [
+    "One hedge is open and one has grown shut. Face a hedge and ask which.",
+    "At each hedge: turn right, and if the surprise is open, go forward twice. Then turn back left. Repeat it twice.",
+    "repeat 2 { forward turn_right if surprise_is open { forward forward } turn_left }"
+  ],
+  "story": {
+    "intro": "PATCH: \"You floated down on a picnic blanket and landed on top of the maze. Down through whichever hedge is open.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "hedge",
+      "sides": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "shut",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ]
+}

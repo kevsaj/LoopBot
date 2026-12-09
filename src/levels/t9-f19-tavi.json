@@ -1,0 +1,82 @@
+{
+  "id": "t9-f19-tavi",
+  "title": "Engine Room",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 2
+  },
+  "tiles": [
+    "..k..k..",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "bonk"
+  ],
+  "slots": {
+    "main": 12
+  },
+  "par": {
+    "commands": 10,
+    "steps": 14
+  },
+  "reference": "forward turn_left forward turn_right repeat 2 { bonk repeat 3 { forward } } turn_right forward",
+  "hints": [
+    "The track switch parks a coal wagon on the walkway, in one of two places. The top row has coal sacks to bonk.",
+    "Up to the top row early, then repeat: bonk, forward three times. Down to the door at the end.",
+    "forward turn_left forward turn_right repeat 2 { bonk repeat 3 { forward } } turn_right forward"
+  ],
+  "story": {
+    "intro": "TAVI: \"The ENGINE ROOM! Where the train keeps its heart! And its coal. Mostly coal.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 5,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

@@ -77,6 +77,11 @@ function parse(text: string, level?: LevelFile): Program {
       const colour = arg ? COLOURS[arg] : undefined;
       if (!colour) throw new CodeError(no, t('tile_is needs a colour: tile_is("r")'));
       cond.colour = colour;
+    } else if (sensor === 'surprise_is') {
+      // The Wonky Keep: surprise_is("open") names one of the floor's surprise sides
+      const names = new Set((level?.surprises ?? []).flatMap((s) => s.sides.map((d) => d.name)));
+      if (!arg || (level && !names.has(arg))) throw new CodeError(no, t('surprise_is needs a way it went, like surprise_is("{name}")', { name: [...names][0] ?? 'open' }));
+      cond.value = arg;
     } else if (arg) throw new CodeError(no, t('{name}() takes nothing in its brackets', { name: sensor }));
     if (not) cond.not = true;
     return cond;

@@ -1,0 +1,81 @@
+{
+  "id": "t9-f02",
+  "title": "Lid Happens",
+  "band": "crypt",
+  "size": {
+    "w": 5,
+    "h": 4
+  },
+  "tiles": [
+    "#....",
+    "..q.e",
+    ".....",
+    "....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate"
+  ],
+  "slots": {
+    "main": 13
+  },
+  "par": {
+    "commands": 11,
+    "steps": 11
+  },
+  "reference": "forward turn_right forward forward turn_left forward forward forward turn_left forward forward",
+  "hints": [
+    "When you walk up to the coffin, its lid falls above it or below it. You do not know which.",
+    "Keep away from both lid tiles: go the long way round, along the bottom row.",
+    "forward turn_right forward forward turn_left forward forward forward turn_left forward forward"
+  ],
+  "story": {
+    "intro": "PATCH: \"That coffin lid will fall one way or the other. Don't be standing where it lands.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 2,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

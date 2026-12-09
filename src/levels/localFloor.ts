@@ -53,7 +53,7 @@ const DAILY_WORDS: Record<Exclude<Lang, 'en'>, { order: string; words: Record<st
   fr: FR_DAILY,
 };
 
-const SENSORS = new Set<string>(['wall_ahead', 'box_ahead', 'carrying', 'on_target', 'on_switch', 'heat_ahead', 'facing_north', 'tile_is']);
+const SENSORS = new Set<string>(['wall_ahead', 'box_ahead', 'carrying', 'on_target', 'on_switch', 'heat_ahead', 'facing_north', 'tile_is', 'surprise_is']);
 
 /**
  * A program in the same words as the blocks: "repeat 3 { forward turn_right }" becomes
@@ -76,6 +76,11 @@ export function blockWords(code: string): string {
         let j = i + 1;
         while (j < tokens.length && /^\s*$/.test(tokens[j])) j++;
         out.push(condLabel({ sensor: 'tile_is', colour: tokens[j] as Colour }));
+        i = j;
+      } else if (tok === 'surprise_is') {
+        let j = i + 1;
+        while (j < tokens.length && /^\s*$/.test(tokens[j])) j++;
+        out.push(condLabel({ sensor: 'surprise_is', value: tokens[j] }));
         i = j;
       } else out.push(condLabel({ sensor: tok as Sensor }));
     } else out.push(tok);

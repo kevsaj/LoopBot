@@ -1,0 +1,110 @@
+{
+  "id": "t9-f07-noodle",
+  "title": "Two Coffins",
+  "band": "crypt",
+  "size": {
+    "w": 7,
+    "h": 4
+  },
+  "tiles": [
+    ".......",
+    "..q.q..",
+    "...._.e",
+    "......."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 2,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "stretch"
+  ],
+  "slots": {
+    "main": 13
+  },
+  "par": {
+    "commands": 11,
+    "steps": 11
+  },
+  "reference": "forward turn_right forward turn_left forward forward forward forward forward turn_left forward",
+  "hints": [
+    "Two coffins, two lids, four ways it can go. There is a gap in the middle row.",
+    "Stay out of every tile a lid could hit.",
+    "forward turn_right forward turn_left forward forward forward forward forward turn_left forward"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Two coffins. I would like to nap in one. Not now. Later.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 2,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 2,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 4,
+              "y": 0,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 4,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

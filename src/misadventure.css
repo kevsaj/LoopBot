@@ -1,0 +1,230 @@
+/* Tower 9, Misadventure (the Wonky Keep). Kept in its own file so it never collides with other work in styles.css. */
+
+.tower-9 .tower-roof .beacon {
+  background: #ffc94d;
+  box-shadow: 0 0 18px #ffb43a, -10px 0 16px #ff6aa8;
+  animation: keep-onair 1.6s ease-in-out infinite alternate;
+}
+@keyframes keep-onair {
+  from {
+    box-shadow: 0 0 10px #ffb43a;
+  }
+  to {
+    box-shadow: 0 0 22px #ffb43a, -10px 0 16px #ff6aa8;
+  }
+}
+:root.reduce-motion .tower-9 .tower-roof .beacon {
+  animation: none;
+}
+
+/* Episode 1, the Crypt: candlelight on purple stone. */
+.board-wrap.band-crypt {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 210, 120, 0.4) 0 4px, rgba(255, 190, 90, 0.12) 5px, transparent 30px),
+    radial-gradient(circle at 84% 26%, rgba(255, 210, 120, 0.4) 0 4px, rgba(255, 190, 90, 0.12) 5px, transparent 30px),
+    linear-gradient(180deg, #120e18 0%, #2c223c 50%, #4a3a62 86%, #6a5a82 100%);
+}
+/* Episode 2, the Train: hills rolling past the window. */
+.board-wrap.band-train {
+  background:
+    radial-gradient(ellipse 70% 22% at 30% 100%, #4a7a3a 0 60%, transparent 61%),
+    radial-gradient(ellipse 60% 18% at 80% 100%, #5a8a46 0 60%, transparent 61%),
+    linear-gradient(180deg, #ffcf8a 0%, #f29a6a 46%, #9a3a3a 100%);
+}
+/* Episode 3, the Mountain: cold blue sky over the peaks. */
+.board-wrap.band-mountain {
+  background:
+    linear-gradient(160deg, transparent 0 62%, rgba(255, 255, 255, 0.22) 62% 64%, transparent 64%),
+    linear-gradient(180deg, #16324a 0%, #3a6a8a 48%, #9ad0f2 88%, #dff1ff 100%);
+}
+/* Episode 4, the Hedge Maze: a garden at golden hour. */
+.board-wrap.band-maze {
+  background:
+    repeating-linear-gradient(90deg, rgba(12, 26, 12, 0.18) 0 18px, transparent 18px 46px) bottom / 100% 30% no-repeat,
+    linear-gradient(180deg, #2a4a2a 0%, #3a7a40 48%, #9ad06a 88%, #d4ec9e 100%);
+}
+/* Episode 5, the Finale: the studio, on air. */
+.board-wrap.band-finale {
+  background:
+    conic-gradient(from 210deg at 20% 0%, transparent 0deg, rgba(255, 201, 77, 0.16) 10deg, transparent 22deg),
+    conic-gradient(from 130deg at 80% 0%, transparent 0deg, rgba(255, 106, 168, 0.16) 10deg, transparent 22deg),
+    linear-gradient(180deg, #10081a 0%, #381a46 50%, #5a2a6e 86%, #7a3a8a 100%);
+}
+
+/* The tower map's bands in the Wonky Keep. */
+.band-crypt .tower-floors {
+  background: linear-gradient(#1a1424, #120e18);
+  border-color: #9ad06a;
+}
+.band-crypt .tower-band {
+  color: #d8f2b8;
+}
+.band-train .tower-floors {
+  background: linear-gradient(#2a1410, #1e100c);
+  border-color: #f2c24a;
+}
+.band-train .tower-band {
+  color: #ffe6a0;
+}
+.band-mountain .tower-floors {
+  background: linear-gradient(#16283a, #101c28);
+  border-color: #9ad0f2;
+}
+.band-mountain .tower-band {
+  color: #dff1ff;
+}
+.band-maze .tower-floors {
+  background: linear-gradient(#12241a, #0c1a0c);
+  border-color: #f28ab4;
+}
+.band-maze .tower-band {
+  color: #ffd6e6;
+}
+.band-finale .tower-floors {
+  background: linear-gradient(#1e1028, #10081a);
+  border-color: #ffc94d;
+}
+.band-finale .tower-band {
+  color: #ffe6a6;
+}
+
+/* The Misadventure city pack's store screen: the Plus sheet's layout in studio amber. */
+.pack-misadventure .plus-perks li {
+  border-color: rgba(255, 201, 77, 0.3);
+  background: linear-gradient(135deg, rgba(255, 201, 77, 0.1), rgba(255, 106, 168, 0.05));
+}
+.pack-sheet.pack-misadventure {
+  --pack-buy: linear-gradient(180deg, #ffe6a6, #f2a63a);
+  --pack-buy-line: #ffc94d;
+  --pack-buy-ink: #2a1600;
+}
+.pack-misadventure .plus-owned {
+  color: #ffe6a6;
+}
+.pack-misadventure .pack-word {
+  color: #ffc94d;
+}
+
+/* The partners' blocks, bonk and stretch. */
+.tone-buddy {
+  --tone: #ff8a3a;
+}
+
+/* The partners' speaker tags. */
+.speaker-tavi {
+  background: #2c5ab0;
+  color: #eaf2ff;
+}
+.speaker-noodle {
+  background: #b0386e;
+  color: #ffe6f0;
+}
+
+/* Surprise outcomes after a run: one chip per way the dice could fall. */
+.keep-outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.keep-outcomes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.keep-outcomes button.ok {
+  border-color: #6ad08a;
+}
+.keep-outcomes button.bad {
+  border-color: #ff6a7a;
+}
+.keep-outcomes button.shown {
+  box-shadow: 0 0 0 2px #ffc94d;
+}
+.keep-lucky {
+  margin: 6px 0 0;
+  color: #ffd98a;
+  font-size: 0.9rem;
+}
+
+/* Picking a partner, and the cliffhanger choices. */
+.keep-card {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 6, 14, 0.78);
+}
+.keep-card-box {
+  width: min(440px, 100%);
+  padding: 20px;
+  border: 1px solid #ffc94d;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2a1a3a, #160e20);
+  color: #fff4e0;
+  text-align: center;
+}
+.keep-card-box h2 {
+  margin: 4px 0 6px;
+  font-size: 1.3rem;
+}
+.keep-card-box .screen-kicker {
+  color: #ffc94d;
+}
+.keep-card-box p {
+  margin: 0 0 14px;
+  color: #f2e2cc;
+}
+.keep-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.keep-pick {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border: 1px solid rgba(255, 201, 77, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+}
+.keep-pick:focus-visible,
+.keep-pick:hover {
+  border-color: #ffc94d;
+  background: rgba(255, 201, 77, 0.12);
+}
+.keep-pick .portrait {
+  width: 56px;
+  height: 56px;
+}
+.keep-pick strong {
+  font-size: 1.05rem;
+}
+.keep-pick span {
+  font-size: 0.85rem;
+  color: #f2dcc0;
+}
+.keep-path {
+  margin: 4px 0 8px;
+  color: #ffd98a;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.keep-path button {
+  margin-left: 6px;
+}

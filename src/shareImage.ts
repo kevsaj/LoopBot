@@ -77,6 +77,12 @@ const SKIES: Record<string, string[]> = {
   briefing: ['#1a1410', '#3a2c20', '#7a5a3a', '#f0dcb0'],
   cells: ['#0c1014', '#1c2630', '#3a4c5a', '#8ab0c8'],
   watchtower: ['#060a1a', '#101c3e', '#2a3a7a', '#ff5a5a'],
+  // Tower 9, Misadventure
+  crypt: ['#120e18', '#2c223c', '#4a3a62', '#9ad06a'],
+  train: ['#1e100c', '#602222', '#9a3a3a', '#f2c24a'],
+  mountain: ['#16324a', '#3a6a8a', '#9ad0f2', '#ffffff'],
+  maze: ['#0c1a0c', '#225828', '#3a8a40', '#f28ab4'],
+  finale: ['#10081a', '#381a46', '#5a2a6e', '#ffc94d'],
 };
 
 /** How many code lines fit; longer programs end with "…". */

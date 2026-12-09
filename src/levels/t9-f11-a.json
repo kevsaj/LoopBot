@@ -1,0 +1,73 @@
+{
+  "id": "t9-f11-a",
+  "title": "All Aboard",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 2
+  },
+  "tiles": [
+    "........",
+    ".....q.e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat"
+  ],
+  "slots": {
+    "main": 8
+  },
+  "par": {
+    "commands": 6,
+    "steps": 12
+  },
+  "reference": "turn_left forward repeat 2 { turn_right repeat 7 { forward } }",
+  "hints": [
+    "The mystery crate in the aisle is empty, or it is packed with cows.",
+    "Climb to the top row before the crate and stay there: a repeat does the long walk.",
+    "turn_left forward repeat 2 { turn_right repeat 7 { forward } }"
+  ],
+  "story": {
+    "intro": "PATCH: \"You bought a ticket. Good citizen. Now walk the aisle, and mind that crate. It's mooing.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 5,
+      "y": 1,
+      "kind": "crate",
+      "sides": [
+        {
+          "name": "empty",
+          "set": [
+            {
+              "x": 5,
+              "y": 1,
+              "t": "."
+            }
+          ]
+        },
+        {
+          "name": "cows"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "t9-f37-tavi",
+  "title": "Dead Ends",
+  "band": "maze",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "tiles": [
+    ".k...k.",
+    "###.###",
+    "###.###"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 3,
+    "y": 2,
+    "facing": "north"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "bonk"
+  ],
+  "slots": {
+    "main": 11,
+    "F1": 4
+  },
+  "par": {
+    "commands": 9,
+    "steps": 7
+  },
+  "reference": "forward forward if surprise_is left { turn_left } else { turn_right } forward bonk forward forward",
+  "hints": [
+    "The giant's foot moves the exit to the left end or the right end. Both ends look the same, so ask which way it went.",
+    "Up to the top, then if the surprise went left, turn left, else turn right. Then forward, bonk, forward, forward.",
+    "forward forward if surprise_is left { turn_left } else { turn_right } forward bonk forward forward"
+  ],
+  "story": {
+    "intro": "TAVI: \"Two dead ends! One of them is not dead! I am a genius at mazes. I have never done a maze.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "track",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 0,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 6,
+              "y": 0,
+              "t": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "t9-f06",
+  "title": "Unravelled",
+  "band": "crypt",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "tiles": [
+    "......",
+    "......",
+    "#....e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate"
+  ],
+  "slots": {
+    "main": 13
+  },
+  "par": {
+    "commands": 11,
+    "steps": 11
+  },
+  "reference": "forward forward turn_left forward turn_right forward forward forward turn_right forward forward",
+  "hints": [
+    "On step 3 the mummy's wrapping lands on one of two tiles in the third column.",
+    "Count your steps. Where will you be on step 3, and do you still need to cross that column?",
+    "forward forward turn_left forward turn_right forward forward forward turn_right forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"The mummy is unravelling! Where will the wrapping land? Only my dice know.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "boulder",
+      "at": 3,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 3,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

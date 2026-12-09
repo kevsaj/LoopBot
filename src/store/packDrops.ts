@@ -13,7 +13,7 @@
 //   Days count by the player's own calendar. One pack per launch at most, so a player back after
 //   half a year gets one new tower, not five.
 // - Order is the store order (packs.ts): Heatwave, Twist, Dockyard, Twin Spires, Fractal,
-//   Precinct 404, then Overflow.
+//   Precinct 404, Misadventure, then Overflow.
 // - A pack the player owns (bought, or through the Skyline Pass) is always shown and is skipped in
 //   the line, so its turn goes to the next one. Preview builds (dev, the CI debug APK) show everything.
 // - One notification at a time (id 1201), set for the morning-to-evening hour they usually play on

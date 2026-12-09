@@ -1,0 +1,83 @@
+{
+  "id": "t9-f15-noodle",
+  "title": "Roof Run",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 2
+  },
+  "tiles": [
+    "._._._..",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "stretch"
+  ],
+  "slots": {
+    "main": 10
+  },
+  "par": {
+    "commands": 8,
+    "steps": 9
+  },
+  "reference": "turn_left forward turn_right repeat 3 { stretch } forward turn_right forward",
+  "hints": [
+    "On step 3 a tunnel sign drops onto the walkway, in one of two places. The roof is safe, but there are gaps between carriages.",
+    "Climb up to the roof and stretch over each gap. A repeat does it.",
+    "turn_left forward turn_right repeat 3 { stretch } forward turn_right forward"
+  ],
+  "story": {
+    "intro": "NOODLE: \"Carriage roofs with gaps between. I am a bridge. Walk on me. It tickles.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 1,
+      "y": 1,
+      "kind": "boulder",
+      "at": 2,
+      "sides": [
+        {
+          "name": "near",
+          "set": [
+            {
+              "x": 1,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "far",
+          "set": [
+            {
+              "x": 2,
+              "y": 1,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "NOODLE"
+}

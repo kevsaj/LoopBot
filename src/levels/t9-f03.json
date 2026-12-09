@@ -1,0 +1,74 @@
+{
+  "id": "t9-f03",
+  "title": "Sock Bats",
+  "band": "crypt",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "tiles": [
+    "#.....",
+    ".....e",
+    "#....."
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 1,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate"
+  ],
+  "slots": {
+    "main": 12
+  },
+  "par": {
+    "commands": 10,
+    "steps": 10
+  },
+  "reference": "forward forward turn_left forward turn_right forward forward forward turn_right forward",
+  "hints": [
+    "The trapdoor in the middle holds, or it drops you into the gift shop.",
+    "Step round the trapdoor tile: up a row, along, and back down.",
+    "forward forward turn_left forward turn_right forward forward forward turn_right forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"Those bats are socks. The trapdoor is real. Probably.\"",
+    "outro": "PATCH: \"Somebody dropped a present on your path. It's from me.\""
+  },
+  "surprises": [
+    {
+      "x": 3,
+      "y": 1,
+      "kind": "trapdoor",
+      "on": true,
+      "sides": [
+        {
+          "name": "solid"
+        },
+        {
+          "name": "pit",
+          "set": [
+            {
+              "x": 3,
+              "y": 1,
+              "t": "_"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

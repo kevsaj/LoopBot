@@ -1,0 +1,96 @@
+{
+  "id": "t9-f46-tavi",
+  "title": "Commercial Break",
+  "band": "finale",
+  "size": {
+    "w": 4,
+    "h": 7
+  },
+  "tiles": [
+    "#e##",
+    "#k##",
+    "#.##",
+    "..q#",
+    "#.##",
+    "#k##",
+    "#e##"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 3,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat",
+    "while",
+    "if",
+    "F1",
+    "F2",
+    "bonk"
+  ],
+  "slots": {
+    "main": 10,
+    "F1": 4
+  },
+  "par": {
+    "commands": 8,
+    "steps": 6
+  },
+  "reference": "forward if surprise_is left { turn_right } else { turn_left } forward bonk forward forward",
+  "hints": [
+    "A word from our sponsor: VANTA-brand soup, in a coffin, with a lid that falls left or right. Each way out has a cardboard soup can.",
+    "Walk up, ask which way the lid fell, turn the other way, and bonk through.",
+    "forward if surprise_is left { turn_right } else { turn_left } forward bonk forward forward"
+  ],
+  "story": {
+    "intro": "VANTA: \"We'll be right back after this word from VANTA SOUP. It's soup. It's mine.\"",
+    "outro": null
+  },
+  "sensors": [
+    "surprise_is"
+  ],
+  "typing": true,
+  "surprises": [
+    {
+      "x": 2,
+      "y": 3,
+      "kind": "coffin",
+      "sides": [
+        {
+          "name": "left",
+          "set": [
+            {
+              "x": 1,
+              "y": 2,
+              "t": "o"
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "set": [
+            {
+              "x": 1,
+              "y": 4,
+              "t": "o"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "buddy": "TAVI"
+}

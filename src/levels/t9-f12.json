@@ -1,0 +1,94 @@
+{
+  "id": "t9-f12",
+  "title": "Tickets Please",
+  "band": "train",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "tiles": [
+    "..q..q..",
+    "..#..#..",
+    ".......e"
+  ],
+  "heights": null,
+  "boxes": [],
+  "targets": [],
+  "bot": {
+    "x": 0,
+    "y": 0,
+    "facing": "east"
+  },
+  "goals": [
+    "bot_on_exit"
+  ],
+  "commands": [
+    "forward",
+    "turn_left",
+    "turn_right",
+    "jump",
+    "pick_up",
+    "drop",
+    "activate",
+    "repeat"
+  ],
+  "slots": {
+    "main": 8
+  },
+  "par": {
+    "commands": 6,
+    "steps": 11
+  },
+  "reference": "turn_right forward forward turn_left repeat 7 { forward }",
+  "hints": [
+    "A ticket inspector made of bees stands in each top doorway. They might buzz off. They might not.",
+    "Use the bottom doorways. Down a row at the start, then one long walk.",
+    "turn_right forward forward turn_left repeat 7 { forward }"
+  ],
+  "story": {
+    "intro": "VANTA: \"The inspector is a swarm of bees in a coat. He wants your ticket. You don't have a ticket.\"",
+    "outro": null
+  },
+  "surprises": [
+    {
+      "x": 2,
+      "y": 0,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 2,
+              "y": 0,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "kind": "topiary",
+      "sides": [
+        {
+          "name": "asleep"
+        },
+        {
+          "name": "awake",
+          "set": [
+            {
+              "x": 5,
+              "y": 0,
+              "t": "."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
