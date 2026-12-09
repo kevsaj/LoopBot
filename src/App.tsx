@@ -34,7 +34,7 @@ import { MAKER } from './maker/draft';
 import { hasPlus, initPurchases, onHintsGranted, towerUnlocked } from './store/purchases';
 import { t, useLang } from './i18n';
 import { localFloor } from './levels/localFloor';
-import { DEFAULT_PATH, choiceDue, choose, keepFloors, loadKeepPath, newSeason, saveKeepPath } from './levels/keep';
+import { CHOICE_AFTER, DEFAULT_PATH, choiceDue, choose, keepFloors, loadKeepPath, newSeason, saveKeepPath } from './levels/keep';
 import type { KeepPath } from './levels/keep';
 import { ChoiceCard, KeepPathLine, PartnerPick } from './keep/KeepCards';
 import { OVERFLOW_ON } from './levels/towers';
@@ -421,8 +421,13 @@ export default function App() {
     setLocker(true);
     rewards.markAllSeen();
   };
+  const keepPending = tower === 9 && keepPath && screen === 'floor' ? CHOICE_AFTER.findIndex((c, i) => safeIndex + 1 > c && keepPath.choices.length === i) : -1;
   const overlays = (
     <>
+      {!choice && keepPending >= 0 && keepPath && (
+        // A cliffhanger that was skipped (the app closed before leaving the floor): asked on the way in
+        <ChoiceCard at={keepPending} onChoose={(c) => setKeepPath(choose(keepPath, c))} />
+      )}
       {choice && keepPath && (
         <ChoiceCard
           at={choice.at}
