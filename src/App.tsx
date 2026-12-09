@@ -39,6 +39,9 @@ import { OverflowScreen, TerraceBanner } from './overflow/OverflowScreen';
 import { climbOn, earnsBrick, endClimb, loadOverflow, markCleared, overflowLevel, pruneOverflow, saveOverflow, skipFloor, startClimb } from './overflow';
 import type { OverflowState } from './overflow';
 import { packUnlocked } from './store/purchases';
+import { markDropSeen, packShown, visitDrops } from './store/towerDrops';
+import { loadDrops, onDropTapped } from './store/packDrops';
+import type { DropState } from './store/packDrops';
 import { loadComeback, noteFirstDay, onNudgeTapped, recordWarmupClear, refreshNudge, saveComeback, warmupOpen, warmupTierFor } from './comeback';
 import type { ComebackState } from './comeback';
 import { warmupLevel } from './daily/warmup';
@@ -223,6 +226,13 @@ export default function App() {
     },
     [setProgress],
   );
+  // Tower packs arrive one at a time (store/packDrops.ts): each launch and each return to the game
+  // counts the day, lets a due pack arrive, and re-plans the one "new tower" alert.
+  const [drops, setDrops] = useState<DropState>(loadDrops);
+  useEffect(() => setDrops(visitDrops()), [language]);
+  const seeDrop = useCallback(() => setDrops(markDropSeen()), []);
+  // Tapping the alert opens the tower map, where the new tower's card is waiting.
+  useEffect(() => onDropTapped(() => setScreen('map')), []);
   // The come-back nudge moves to tomorrow on every launch and every new clear (or is used up).
   const clearedCount = Object.keys(progress.stars).length;
   useEffect(() => void refreshNudge(progressRef.current), [clearedCount, language]);
@@ -235,6 +245,7 @@ export default function App() {
       if (document.visibilityState !== 'visible') return;
       setToday(dateKey());
       void refreshNudge(progressRef.current);
+      setDrops(visitDrops());
     };
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
@@ -525,7 +536,10 @@ export default function App() {
           onArchive={() => setArchive(true)}
           onLocker={openLocker}
           lockerNew={rewards.hasNew}
-          overflow={OVERFLOW_ON ? { best: overflow.best, locked: !packUnlocked('overflow'), onOpen: () => setScreen('overflow') } : undefined}
+          overflow={OVERFLOW_ON && packShown('overflow', drops) ? { best: overflow.best, locked: !packUnlocked('overflow'), onOpen: () => setScreen('overflow') } : undefined}
+          drops={drops}
+          onDrops={setDrops}
+          onDropSeen={seeDrop}
         />
         {settings && <SettingsSheet progress={progress} setProgress={setProgress} onClose={() => setSettings(false)} />}
         {whyStop && !beat && <ExitCard floor={whyStop.floor} floorTitle={whyStop.title} onDone={closeWhyStop} />}

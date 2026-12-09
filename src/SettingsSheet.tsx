@@ -28,6 +28,7 @@ import { version } from '../package.json';
 import { FeedbackSheet } from './FeedbackSheet';
 import { BackupRows } from './BackupRows';
 import { ReminderRows } from './ReminderRows';
+import { packShown } from './store/towerDrops';
 import type { FeedbackContext } from './telemetry';
 import { TELEMETRY_AVAILABLE, setStatsOn, statsOn } from './telemetry';
 import { LANGUAGES, deviceLang, langPref, setLangPref, t } from './i18n';
@@ -395,7 +396,8 @@ function PurchaseRows({ hints }: { hints: number }) {
         </button>
         <p className="set-caption">{t('Frostline, looks, the daily archive and 20 hints. No subscription.')}</p>
       </div>
-      {SOLD_PACKS.map((p) => (
+      {/* Only the towers that have arrived for this player, and any they own (store/packDrops.ts). */}
+      {SOLD_PACKS.filter((p) => packShown(p.id)).map((p) => (
         <div className="set-item" key={p.id}>
           <button type="button" className="set-row set-link" onClick={() => (fx.tap(), setPack(p.id))}>
             <span className="set-label">
@@ -409,7 +411,7 @@ function PurchaseRows({ hints }: { hints: number }) {
           </button>
         </div>
       ))}
-      {SELLS_OVERFLOW && (
+      {SELLS_OVERFLOW && packShown('overflow') && (
         <div className="set-item">
           <button type="button" className="set-row set-link" onClick={() => (fx.tap(), setPack('overflow'))}>
             <span className="set-label">

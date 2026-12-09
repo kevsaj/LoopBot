@@ -1255,5 +1255,16 @@
  "Largest": "Très grande",
  "Stronger contrast": "Contraste renforcé",
  "On because your device asks for more contrast.": "Activé parce que ton appareil demande plus de contraste.",
- "Brighter grey text and clearer edges": "Texte gris plus clair et contours plus nets"
+ "Brighter grey text and clearer edges": "Texte gris plus clair et contours plus nets",
+ "A new tower has arrived": "Une nouvelle tour est arrivée",
+ "{tower} is open for visits in {city}. Come see the new floors.": "{tower} ouvre ses portes à {city}. Viens voir les nouveaux étages.",
+ "Overflow, the endless climb, is now in the tower list.": "Overflow, l'ascension sans fin, est maintenant dans la liste des tours.",
+ "We'll tell you when the next tower arrives.": "On te préviendra quand la prochaine tour arrivera.",
+ "New tower": "Nouvelle tour",
+ "Hide": "Masquer",
+ "Take a look": "Jeter un œil",
+ "Want a heads-up when the next tower arrives?": "Veux-tu être averti quand la prochaine tour arrivera ?",
+ "Yes, tell me": "Oui, préviens-moi",
+ "New tower alerts": "Alertes de nouvelle tour",
+ "One alert when a new tower pack arrives: about every 2 weeks if you play often, every 2 months if not.": "Une alerte quand un nouveau pack de tour arrive : environ toutes les 2 semaines si tu joues souvent, tous les 2 mois sinon."
 }

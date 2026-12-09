@@ -21,6 +21,9 @@ import { PlusSheet } from './store/PlusSheet';
 import { TOWER_LIGHT, lightVars } from './towerLight';
 import { PackSheet } from './store/PackSheet';
 import type { PackId } from './store/packs';
+import type { DropState } from './store/packDrops';
+import { towerShown } from './store/towerDrops';
+import { NewTowerCard } from './store/NewTowerCard';
 import './heatwave.css';
 import './twist.css';
 import './dockyard.css';
@@ -53,6 +56,11 @@ interface Props {
   /** Overflow's row in the tower picker, in builds that have it. */
   overflow?: OverflowEntryProps;
   lockerNew: boolean;
+  /** Which tower packs have arrived for this player (store/packDrops.ts). */
+  drops: DropState;
+  /** The newest pack was looked at, or the alert answer changed: the new state. */
+  onDrops(s: DropState): void;
+  onDropSeen(): void;
 }
 
 const SEEN_KEY = 'loopbot.seenUnlocked';
@@ -113,9 +121,12 @@ const BAND_NEW: Record<string, string> = {
 const GROUND: Record<number, string> = { 1: msg('Sub-basement'), 2: msg('Ice cellar'), 3: msg('Old cistern'), 4: msg('River vault'), 5: msg('Dry dock'), 6: msg('Twin vault'), 7: msg('Root crypt'), 8: msg('Impound lot') };
 
 
-/** The towers the picker lists. A Plus tower only shows once Plus is on sale, or while previewing it. */
-function pickable(towers: Tower[]): Tower[] {
-  return towers.filter((t) => !t.plus || PLUS_VISIBLE || plusUnlocked());
+/**
+ * The towers the picker lists. A Plus tower only shows once Plus is on sale, or while previewing it,
+ * and a city pack tower once it has arrived for this player (or they own it).
+ */
+function pickable(towers: Tower[], drops: DropState): Tower[] {
+  return towers.filter((t) => (!t.plus || PLUS_VISIBLE || plusUnlocked()) && towerShown(t, drops));
 }
 
 /** Floors cleared in a tower (stars are kept by floor id, so this works for any tower). */
@@ -135,12 +146,12 @@ export interface OverflowEntryProps {
   onOpen(): void;
 }
 
-function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSkyline }: { tower: number; towers: Tower[]; progress: Progress; onPick(n: number): void; onLocked(t: Tower): void; overflow?: OverflowEntryProps; onSkyline?: () => void }) {
+function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSkyline, drops }: { tower: number; towers: Tower[]; progress: Progress; onPick(n: number): void; onLocked(t: Tower): void; overflow?: OverflowEntryProps; onSkyline?: () => void; drops: DropState }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // (A city pack tower is only in the list at all in preview builds and store builds: see levels/towers.ts.)
-  const shown = pickable(towers);
+  const shown = pickable(towers, drops);
 
   useEffect(() => {
     if (!open) return;
@@ -234,6 +245,11 @@ function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSk
                   <span className="tp-name">{tr(x.name)}</span>
                   <span className="tp-sub">{locked ? `${x.city} · ${x.pack ? tr('City pack') : 'LoopBot Plus'}` : `${x.city} · ${tr('{n} / {total} floors', { n: done, total })}`}</span>
                 </span>
+                {x.pack && x.pack === drops.fresh && (
+                  <span className="tp-new" aria-hidden="true">
+                    {tr('New')}
+                  </span>
+                )}
                 <span className="tp-state" aria-hidden="true">
                   {locked ? (
                     <svg className="tp-lock" viewBox="0 0 16 18">
@@ -275,6 +291,11 @@ function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSk
                 <span className="tp-name">Overflow</span>
                 <span className="tp-sub">{overflow.locked ? `${tr('Endless climb')} · ${tr('Sold on its own')}` : `${tr('Endless climb')} · ${tn(overflow.best, 'best {n} floor', 'best {n} floors')}`}</span>
               </span>
+              {drops.fresh === 'overflow' && (
+                <span className="tp-new" aria-hidden="true">
+                  {tr('New')}
+                </span>
+              )}
               <span className="tp-state" aria-hidden="true">
                 {overflow.locked ? (
                   <svg className="tp-lock" viewBox="0 0 16 18">
@@ -358,7 +379,7 @@ export function MiniBot() {
   );
 }
 
-export function TowerMap({ levels, tower, towers, onTowerPick, progress, current, onPick, onSettings, onHome, daily, onDaily, warmup, onArchive, onLocker, lockerNew, overflow }: Props) {
+export function TowerMap({ levels, tower, towers, onTowerPick, progress, current, onPick, onSettings, onHome, daily, onDaily, warmup, onArchive, onLocker, lockerNew, overflow, drops, onDrops, onDropSeen }: Props) {
   const ids = levels.map((l) => l.id);
   const totalStars = ids.reduce((n, id) => n + (progress.stars[id] ?? 0), 0);
   const cleared = ids.filter((id) => (progress.stars[id] ?? 0) > 0).length;
@@ -371,7 +392,7 @@ export function TowerMap({ levels, tower, towers, onTowerPick, progress, current
   const hereBand = bands.findIndex((b) => target >= b.first && target <= b.last);
   const nextBand = firstOpen === -1 || hereBand === -1 ? null : (bands[hereBand + 1]?.key ?? null);
   // Once a tower is cleared, the roof points at the next one.
-  const nextTower = cleared === ids.length ? pickable(towers).find((x) => x.n > tower) : undefined;
+  const nextTower = cleared === ids.length ? pickable(towers, drops).find((x) => x.n > tower) : undefined;
   const gift = tower === 1 && !giftOpened() && !(progress.stars[ids[GIFT_FLOOR - 1]] ?? 0) ? GIFT_FLOOR - 1 : -1;
 
   // Floors opened since the last visit get an unlock animation, once.
@@ -410,7 +431,10 @@ export function TowerMap({ levels, tower, towers, onTowerPick, progress, current
     noteTimer.current = window.setTimeout(() => setNote(null), 2200);
   };
   const name = t(towers.find((x) => x.n === tower)?.name ?? 'Meridian Spire');
-  const pickerShown = pickable(towers).length > 1;
+  const pickerShown = pickable(towers, drops).length > 1;
+  // The newest pack, until the player has looked at it.
+  const freshTower = drops.fresh && drops.fresh !== 'overflow' ? towers.find((x) => x.pack === drops.fresh) : undefined;
+  const freshOverflow = drops.fresh === 'overflow' && overflow ? overflow : undefined;
 
   const lockedTap = (i: number) => {
     fx.denied();
@@ -459,7 +483,39 @@ export function TowerMap({ levels, tower, towers, onTowerPick, progress, current
           {t('{n} / {total} floors', { n: cleared, total: ids.length })}
         </span>
       </div>
-      <TowerSwitch tower={tower} towers={towers} progress={progress} onPick={onTowerPick} onLocked={lockedTower} overflow={overflow} onSkyline={skylineOnSale() ? () => setSkySheet(true) : undefined} />
+      {freshTower && (
+        <NewTowerCard
+          badge={String(freshTower.n)}
+          name={tr(freshTower.name)}
+          sub={`${tr('Tower {n}', { n: freshTower.n })} · ${tr('{city} city pack', { city: tr(freshTower.city) })}`}
+          light={TOWER_LIGHT[freshTower.n] ?? TOWER_LIGHT[1]}
+          drops={drops}
+          onDrops={onDrops}
+          onDismiss={onDropSeen}
+          onLook={() => {
+            onDropSeen();
+            if (towerUnlocked(freshTower)) return onTowerPick(freshTower.n);
+            if (PLUS_VISIBLE && STORE_AVAILABLE && freshTower.pack) return setPackSheet(freshTower.pack);
+            lockedTower(freshTower);
+          }}
+        />
+      )}
+      {freshOverflow && (
+        <NewTowerCard
+          badge="∞"
+          name="Overflow"
+          sub={tr('Endless climb')}
+          light="#f2c46a"
+          drops={drops}
+          onDrops={onDrops}
+          onDismiss={onDropSeen}
+          onLook={() => {
+            onDropSeen();
+            freshOverflow.onOpen();
+          }}
+        />
+      )}
+      <TowerSwitch tower={tower} towers={towers} progress={progress} onPick={onTowerPick} onLocked={lockedTower} overflow={overflow} onSkyline={skylineOnSale() ? () => setSkySheet(true) : undefined} drops={drops} />
       {!DEMO && <DailyButton className="tower-daily" progress={progress} daily={daily} onOpen={onDaily} warmup={warmup} />}
       {!DEMO && dailyUnlocked(progress) && (PLUS_VISIBLE || plusUnlocked()) && (
         <button type="button" className="link-btn daily-archive-link" onClick={() => (fx.tap(), onArchive())}>
