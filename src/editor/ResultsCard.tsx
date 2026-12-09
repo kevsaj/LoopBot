@@ -248,10 +248,16 @@ export function ResultsCard({ floorNumber, tower = 1, floorCount, earned, prevBe
             {t("That's the end of the free demo. LoopBot's climb continues in the full game: loops in the Maintenance floors, functions in the Workshop, and all the way to the Rooftop.")}
           </p>
         )}
+        {!daily && !custom && !overflow && !DEMO && floorNumber === floorCount && tower === 9 && (
+          <p className="demo-end">
+            <strong>{t('Tower 9 cleared!')}</strong>{' '}
+            {t('Totally Doomed! is cancelled, the Wonky Keep is standing (mostly), and season two is waiting with the other partner. VANTA is heading for the oldest tower of all.')}
+          </p>
+        )}
         {!daily && !custom && !overflow && !DEMO && floorNumber === floorCount && tower === 8 && (
           <p className="demo-end">
             <strong>{t('Tower 8 cleared!')}</strong>{' '}
-            {t('Heist Night is over, the case files are safe, and LoopBot and DASH won the Golden Badge together. VANTA is heading for the oldest tower of all.')}
+            {t('Heist Night is over, the case files are safe, and LoopBot and DASH won the Golden Badge together. VANTA is heading for a TV studio in a very wonky castle.')}
           </p>
         )}
         {!daily && !custom && !overflow && !DEMO && floorNumber === floorCount && tower === 7 && (

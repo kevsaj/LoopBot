@@ -572,7 +572,7 @@ export const KEEP_INTERLUDES: Record<number, Interlude> = {
     lines: [
       P(msg("The train stopped. It is a mountain. Nobody knows why the train is now a mountain.")),
       V(msg('Plot twist! Viewers love a plot twist. Also avalanches.')),
-      P(msg('Functions are back up here. And from this episode on, a lucky run only opens the next floor if it works every way.')),
+      P(msg('Functions are back. From here on, a lucky run only opens the next floor if it works every way.')),
       V(msg('No more luck, little bot. The dice are watching.')),
     ],
   },
