@@ -19,7 +19,8 @@ export const PLUS_PERKS: { icon: string; title: string; text: string }[] = [
   { icon: '💡', title: msg('20 bonus hints'), text: msg('Added to your hints the moment Plus is yours.') },
 ];
 
-export function PlusSheet({ onClose }: { onClose(): void }) {
+/** `fromPass`: opened from the Skyline Pass screen, so it leaves out the link back to the pass. */
+export function PlusSheet({ onClose, fromPass = false }: { onClose(): void; fromPass?: boolean }) {
   const [owned, setOwned] = useState(hasPlus);
   const { value: offer, retry } = useStoreLoad<PlusOffer | null>(getPlusOffer);
   const [busy, setBusy] = useState(false);
@@ -86,7 +87,7 @@ export function PlusSheet({ onClose }: { onClose(): void }) {
               {note}
             </p>
           )}
-          {!owned && skylineOnSale() && (
+          {!owned && !fromPass && skylineOnSale() && (
             <button type="button" className="sky-link" onClick={() => (fx.tap(), setSkyline(true))}>
               {t('Want every tower? See the Skyline Pass')} ›
             </button>

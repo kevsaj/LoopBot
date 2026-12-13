@@ -112,7 +112,8 @@ export const PACK_INFO: Record<PackId, PackInfo> = {
   },
 };
 
-export function PackSheet({ pack, onClose }: { pack: PackId; onClose(): void }) {
+/** `fromPass`: opened from the Skyline Pass screen, so it leaves out the link back to the pass. */
+export function PackSheet({ pack, onClose, fromPass = false }: { pack: PackId; onClose(): void; fromPass?: boolean }) {
   const info = PACK_INFO[pack];
   const [owned, setOwned] = useState(() => packUnlocked(pack));
   const { value: offer, retry } = useStoreLoad<PackOffer | null>(() => getPackOffer(pack));
@@ -181,7 +182,7 @@ export function PackSheet({ pack, onClose }: { pack: PackId; onClose(): void }) 
               {note}
             </p>
           )}
-          {!owned && skylineOnSale() && (
+          {!owned && !fromPass && skylineOnSale() && (
             <button type="button" className="sky-link" onClick={() => (fx.tap(), setSkyline(true))}>
               {t('Want every tower? See the Skyline Pass')} ›
             </button>
