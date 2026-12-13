@@ -73,4 +73,18 @@ describe('Plus looks', () => {
     for (const t of TIPS.filter((x) => isPlusPart(x.unlock))) expect(tipPoints(t.id, 0, 0, 5).length).toBeGreaterThan(4);
     expect(unlockLabel({ plus: true })).toBe('Plus');
   });
+
+  it('never wears a Plus part without Plus (hand-made backup code, or a refund)', async () => {
+    const { EYES, isPlusPart, loadLook } = await import('./looks');
+    const plusPaint = PAINTS.find((p) => isPlusPart(p.unlock))!.id;
+    const plusEye = EYES.find((e) => isPlusPart(e.unlock))!.id;
+    const freeTip = TIPS.find((x) => !x.unlock)!.id;
+    const store: Record<string, string> = { 'loopbot.look': JSON.stringify({ paint: plusPaint, eye: plusEye, tip: freeTip }) };
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) });
+    try {
+      expect(loadLook()).toEqual({ paint: DEFAULT_LOOK.paint, eye: DEFAULT_LOOK.eye, tip: freeTip });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
