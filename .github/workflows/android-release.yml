@@ -48,6 +48,11 @@ on:
         type: boolean
         default: false
 
+# Third-party actions are pinned to a commit, so a moved tag can never run new code next to our secrets.
+# The workflow token can only read the repository.
+permissions:
+  contents: read
+
 jobs:
   bundle:
     runs-on: ubuntu-latest
@@ -88,6 +93,12 @@ jobs:
           VITE_PLUS: ${{ inputs.plus_store && '1' || '' }}
         run: |
           echo "Plus preview: ${VITE_PLUS_PREVIEW:-off}, Plus store: ${VITE_PLUS:-off}, stats: $([ -n "$VITE_TELEMETRY_URL" ] && echo on || echo off), RevenueCat key: $([ -n "$VITE_REVENUECAT_ANDROID_KEY" ] && echo set || echo missing)"
+          # Only the public Google SDK key may be baked into the app: a RevenueCat secret key (sk_) would be
+          # readable by anyone who unzips it, and a Test Store key (test_) cannot charge real players.
+          if [ -n "$VITE_REVENUECAT_ANDROID_KEY" ] && [[ "$VITE_REVENUECAT_ANDROID_KEY" != goog_* ]]; then
+            echo "::error::The VITE_REVENUECAT_ANDROID_KEY secret is not a public Google SDK key (it should start with goog_). Copy the Google key from RevenueCat > Project settings > API keys; never use a secret (sk_) or Test Store (test_) key."
+            exit 1
+          fi
           if [ "$VITE_PLUS" = "1" ] && [ -z "$VITE_REVENUECAT_ANDROID_KEY" ]; then
             echo "::error::Plus store is ticked but the VITE_REVENUECAT_ANDROID_KEY secret is missing, so the app could not sell anything and would hide the store. Add the RevenueCat public Google SDK key as that repository secret, or untick Plus store."
             exit 1
@@ -142,7 +153,8 @@ jobs:
         with:
           name: loopbot-play-release
           path: out/
-          retention-days: 30
+          # Public repository: a Plus preview build (paid towers unlocked) is kept for a day only.
+          retention-days: ${{ inputs.plus_preview && 1 || 30 }}
 
       - name: Write what's new
         if: ${{ !startsWith(inputs.upload_to, 'Don') && inputs.notes != '' }}
@@ -154,7 +166,7 @@ jobs:
 
       - name: Upload to Google Play
         if: ${{ !startsWith(inputs.upload_to, 'Don') }}
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.kisstudios.loopbot

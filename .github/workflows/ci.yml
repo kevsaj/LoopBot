@@ -3,6 +3,11 @@ on:
   pull_request:
   push:
     branches: [main]
+# Third-party actions are pinned to a commit, so a moved tag can never run new code next to our secrets.
+# The workflow token can only read the repository.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -31,10 +36,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      # The debug APK can play Plus content (Frostline) without buying it, for testing on a phone.
+      # The repository is public, so anyone signed in to GitHub can download this APK. It is built
+      # like a store build (paid towers stay locked), so it never hands out paid content for free.
+      # To play paid towers on a phone, run "Android release" with "Plus preview" ticked: that
+      # build's files are kept for 1 day only.
       - run: npm run cap:sync
         env:
-          VITE_PLUS_PREVIEW: '1'
           VITE_MAKER: '1'
       # Debug APK to sideload on a phone, and an unsigned release bundle to prove the Play build works.
       # The bundle is built with R8 on, so a missing keep rule shows up here before any real release
@@ -58,7 +65,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
       - name: Check the iOS SDK is 27 or newer

@@ -18,6 +18,11 @@ on:
         type: boolean
         default: true
 
+# Third-party actions are pinned to a commit, so a moved tag can never run new code next to our secrets.
+# The workflow token can only read the repository.
+permissions:
+  contents: read
+
 jobs:
   adhoc:
     # Xcode 27 (iOS 27 SDK) only ships on GitHub's xcode-27 image (macOS 27); macos-26 tops out at Xcode 26.
@@ -29,7 +34,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
       - name: Check the iOS SDK is 27 or newer
@@ -62,6 +67,12 @@ jobs:
           VITE_PLUS: ${{ inputs.plus_store && '1' || '' }}
         run: |
           echo "Plus preview: ${VITE_PLUS_PREVIEW:-off}, Plus store: ${VITE_PLUS:-off}, RevenueCat key: $([ -n "$VITE_REVENUECAT_IOS_KEY" ] && echo set || echo missing)"
+          # Only the public Apple SDK key may be baked into the app: a RevenueCat secret key (sk_) would be
+          # readable by anyone who unzips it, and a Test Store key (test_) cannot charge real players.
+          if [ -n "$VITE_REVENUECAT_IOS_KEY" ] && [[ "$VITE_REVENUECAT_IOS_KEY" != appl_* ]]; then
+            echo "::error::The VITE_REVENUECAT_IOS_KEY secret is not a public Apple SDK key (it should start with appl_). Copy the Apple key from RevenueCat > Project settings > API keys; never use a secret (sk_) or Test Store (test_) key."
+            exit 1
+          fi
           if [ "$VITE_PLUS" = "1" ] && [ -z "$VITE_REVENUECAT_IOS_KEY" ]; then
             echo "::error::Plus store is ticked but the VITE_REVENUECAT_IOS_KEY secret is missing, so the app could not sell anything and would hide the store. Add the RevenueCat public Apple SDK key as that repository secret, or untick Plus store."
             exit 1

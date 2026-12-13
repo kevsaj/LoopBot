@@ -135,10 +135,13 @@ export function partName(key: string): string {
 export function loadLook(): Look {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Look> | null;
+    // A Plus part is worn only while Plus is owned: a backup code made by hand, or a refund,
+    // puts LoopBot back in its default part instead.
+    const wearable = (x: { id: string; unlock: Unlock | null }, id: unknown) => x.id === id && (!isPlusPart(x.unlock) || plusUnlocked());
     return {
-      paint: PAINTS.some((p) => p.id === l?.paint) ? l!.paint! : DEFAULT_LOOK.paint,
-      eye: EYES.some((e) => e.id === l?.eye) ? l!.eye! : DEFAULT_LOOK.eye,
-      tip: TIPS.some((t) => t.id === l?.tip) ? l!.tip! : DEFAULT_LOOK.tip,
+      paint: PAINTS.some((p) => wearable(p, l?.paint)) ? l!.paint! : DEFAULT_LOOK.paint,
+      eye: EYES.some((e) => wearable(e, l?.eye)) ? l!.eye! : DEFAULT_LOOK.eye,
+      tip: TIPS.some((t) => wearable(t, l?.tip)) ? l!.tip! : DEFAULT_LOOK.tip,
     };
   } catch {
     return DEFAULT_LOOK;
