@@ -58,6 +58,7 @@ describe('Skyline Pass', () => {
   it('writes prices in the player language', () => {
     expect(formatPrice(26.92, 'USD', 'en')).toBe('$26.92');
     expect(formatPrice(26.92, 'CAD', 'fr-CA').replace(/\s/g, ' ')).toBe('26,92 $');
+    expect(formatPrice(30.91, 'CAD', 'en')).toBe('$30.91');
     expect(formatPrice(1, 'NOPE', 'en')).toMatch(/1/);
   });
 });

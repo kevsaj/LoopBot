@@ -82,6 +82,12 @@ export function savingPercent(separately: number | undefined, passPrice: number 
 /** A price in the store's currency, written for the player's language, e.g. "$26.92" or "26,92 $". */
 export function formatPrice(amount: number, currency: string, locale: string): string {
   try {
+    // narrowSymbol: "$30.91" in Canada, like the store's own "$14.99" on the button, not "CA$30.91".
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount);
+  } catch {
+    /* an engine without narrowSymbol: the plain symbol */
+  }
+  try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
   } catch {
     return `${amount.toFixed(2)} ${currency}`;

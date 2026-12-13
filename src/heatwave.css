@@ -91,6 +91,7 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .pack-heatwave .plus-perks li {
   border-color: rgba(255, 180, 102, 0.28);
