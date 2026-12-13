@@ -206,7 +206,7 @@ function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSk
         </span>
         <span className="tp-text">
           <span className="tp-kicker">
-            {tr('Tower {n}', { n: here.n })} · {here.city}
+            {tr('Tower {n}', { n: here.n })} · {tr(here.city)}
           </span>
           <span className="tp-name">{tr(here.name)}</span>
         </span>
@@ -224,7 +224,7 @@ function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSk
             const isHere = x.n === tower;
             const done = clearedIn(x, progress);
             const total = x.levels.length;
-            const opens = x.pack ? tr('{city} city pack', { city: x.city }) : 'LoopBot Plus';
+            const opens = x.pack ? tr('{city} city pack', { city: tr(x.city) }) : 'LoopBot Plus';
             return (
               <button
                 key={x.n}
@@ -251,7 +251,7 @@ function TowerSwitch({ tower, towers, progress, onPick, onLocked, overflow, onSk
                 </span>
                 <span className="tp-text">
                   <span className="tp-name">{tr(x.name)}</span>
-                  <span className="tp-sub">{locked ? `${x.city} · ${x.pack ? tr('City pack') : 'LoopBot Plus'}` : `${x.city} · ${tr('{n} / {total} floors', { n: done, total })}`}</span>
+                  <span className="tp-sub">{locked ? `${tr(x.city)} · ${x.pack ? tr('City pack') : 'LoopBot Plus'}` : `${tr(x.city)} · ${tr('{n} / {total} floors', { n: done, total })}`}</span>
                 </span>
                 {x.pack && x.pack === drops.fresh && (
                   <span className="tp-new" aria-hidden="true">
@@ -434,7 +434,7 @@ export function TowerMap({ levels, tower, towers, onTowerPick, progress, current
   const lockedTower = (t: Tower) => {
     fx.denied();
     if (PLUS_VISIBLE && STORE_AVAILABLE) return t.pack ? setPackSheet(t.pack) : setPlusSheet(true);
-    setNote(t.pack ? tr('{city} is a city pack. It opens when the store does.', { city: t.city }) : tr('{city} comes with LoopBot Plus.', { city: t.city }));
+    setNote(t.pack ? tr('{city} is a city pack. It opens when the store does.', { city: tr(t.city) }) : tr('{city} comes with LoopBot Plus.', { city: tr(t.city) }));
     window.clearTimeout(noteTimer.current);
     noteTimer.current = window.setTimeout(() => setNote(null), 2200);
   };

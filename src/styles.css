@@ -2075,6 +2075,11 @@ select:focus-visible {
 }
 .settings-head h2 {
   margin: 0;
+  /* Clears the close button on both sides, so a long title ("Misadventure city pack", French at
+     Largest text) wraps instead of running into the ✕, and stays centred. */
+  padding: 0 44px;
+  text-align: center;
+  line-height: 1.15;
   font-size: var(--fs-4xl);
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -2218,7 +2223,10 @@ select:focus-visible {
 }
 .set-group-body {
   padding: 2px 10px 10px;
-  animation: set-group-in 0.18s ease both;
+  /* Backwards, not both: a transform animation that keeps filling makes this box the containing
+     block for position: fixed, so a store sheet opened from a row (Skyline Pass, a pack, hints)
+     was drawn inside the group instead of over the whole screen. */
+  animation: set-group-in 0.18s ease backwards;
 }
 /* Rows inside a group sit one shade up from the group's card. */
 .set-group-body .set-row {

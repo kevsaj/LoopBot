@@ -162,12 +162,15 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
+  /* Flex + auto margins, not grid centring: a card taller than the screen (a phone held sideways,
+     Largest text) scrolls instead of losing its top and its "Not now" button off the edges. */
+  display: flex;
+  overflow-y: auto;
   padding: 20px;
   background: rgba(8, 6, 14, 0.78);
 }
 .keep-card-box {
+  margin: auto;
   width: min(440px, 100%);
   padding: 20px;
   border: 1px solid #ffc94d;

@@ -97,6 +97,33 @@
   .sky-grid {
     grid-template-columns: 1fr 1fr;
   }
+  /* Two columns leave a tile too narrow for the name and "Buy on its own" side by side (tower
+     names broke mid-word on iPad), so the state moves under the name. */
+  .sky-pick,
+  .sky-tile:not(.sky-pickable) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .sky-text {
+    flex-basis: calc(100% - 44px);
+  }
+  .sky-state {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding-inline-start: 44px;
+    text-align: start;
+  }
+  .sky-alone {
+    margin-top: 0;
+  }
+}
+/* Phones held sideways: the drawing would fill the whole screen, so the list starts at the top. */
+@media (max-height: 500px) {
+  .sky-art {
+    display: none;
+  }
 }
 .sky-tile {
   display: flex;
@@ -171,13 +198,15 @@
   background: transparent;
   border: 1px dashed rgba(255, 255, 255, 0.3);
 }
-.sky-buy.primary {
+/* .pill.primary (and Colourful mode's) would paint it blue or pink: the pass's button is gold. */
+.pill.sky-buy.primary,
+:root.colourful .pill.sky-buy.primary {
   background: linear-gradient(180deg, #f8d78a, #e6ad48);
   border-color: #f2c46a;
   color: #2a1d05;
   box-shadow: 0 6px 20px rgba(242, 196, 106, 0.3);
 }
-.sky-buy.quiet {
+.pill.sky-buy.quiet {
   background: var(--panel-2);
   color: var(--ink);
 }
