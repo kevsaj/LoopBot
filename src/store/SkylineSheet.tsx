@@ -13,6 +13,8 @@ import type { PassItemId } from './skyline';
 import { OVERFLOW_ON, TOWERS } from '../levels/towers';
 import { TOWER_LIGHT, lightVars } from '../towerLight';
 import { lang, msg, t, tn } from '../i18n';
+import { PackSheet } from './PackSheet';
+import { PlusSheet } from './PlusSheet';
 import './skyline.css';
 
 const GOLD = '#f2c46a';
@@ -100,6 +102,9 @@ export function SkylineSheet({ onClose }: { onClose(): void }) {
   const { value: offer, retry } = useStoreLoad<SkylineOffer | null>(() => getSkylineOffer(pieces.map((p) => p.id)));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // A piece opened on its own screen, to buy it without the pass. This is also how every tower's
+  // purchase can be found from day one, while the map still reveals towers over time (packDrops.ts).
+  const [single, setSingle] = useState<PassItemId | null>(null);
   const refresh = () => {
     setHave(ownsSkyline());
     setOwned(pieces.filter((p) => ownsPiece(p.id)).map((p) => p.id));
@@ -187,8 +192,8 @@ export function SkylineSheet({ onClose }: { onClose(): void }) {
           <ul className="sky-grid">
             {pieces.map((p) => {
               const mine = have || owned.includes(p.id);
-              return (
-                <li key={p.id} className={`sky-tile${mine ? ' mine' : ''}`} style={lightVars(p.light)}>
+              const inner = (
+                <>
                   <span className="tp-badge" aria-hidden="true">
                     {p.badge}
                   </span>
@@ -196,7 +201,21 @@ export function SkylineSheet({ onClose }: { onClose(): void }) {
                     <strong>{t(p.name)}</strong>
                     <span className="sky-sub">{t(p.sub)}</span>
                   </span>
-                  <span className="sky-state">{mine ? t('Owned ✓') : t('Included')}</span>
+                  <span className="sky-state">
+                    {mine ? t('Owned ✓') : t('Included')}
+                    {!mine && <span className="sky-alone">{t('Buy on its own')} ›</span>}
+                  </span>
+                </>
+              );
+              return (
+                <li key={p.id} className={`sky-tile${mine ? ' mine' : ' sky-pickable'}`} style={lightVars(p.light)}>
+                  {mine ? (
+                    inner
+                  ) : (
+                    <button type="button" className="sky-pick" onClick={() => (fx.tap(), setSingle(p.id))}>
+                      {inner}
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -240,6 +259,12 @@ export function SkylineSheet({ onClose }: { onClose(): void }) {
           )}
         </footer>
       </div>
+      {single && (
+        // Keeps a tap on the inner screen's backdrop from also closing the pass.
+        <div onClick={(e) => e.stopPropagation()}>
+          {single === 'plus' ? <PlusSheet fromPass onClose={() => (setSingle(null), refresh())} /> : <PackSheet pack={single} fromPass onClose={() => (setSingle(null), refresh())} />}
+        </div>
+      )}
     </div>
   );
 }

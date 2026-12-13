@@ -130,6 +130,37 @@
   font-weight: 700;
   color: var(--quiet);
 }
+.sky-pickable {
+  padding: 0;
+}
+.sky-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.sky-pick:focus-visible {
+  outline: 2px solid var(--tp-light);
+  outline-offset: 2px;
+}
+.sky-state {
+  text-align: end;
+}
+.sky-alone {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  color: var(--tp-light);
+}
 .sky-tile.mine .sky-state {
   color: var(--good);
 }
