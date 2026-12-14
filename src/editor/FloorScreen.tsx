@@ -46,6 +46,7 @@ import { describeBrief } from '../a11y/describe';
 import { Medallion, TERRACE_INFO } from '../overflow/OverflowScreen';
 import { terraceOf } from '../overflow';
 import { flavourOf } from '../colourful';
+import { deleteHintSeen, markDeleteHintSeen, wantsDeleteHint } from './deleteHint';
 
 /** Keys typed into a text box (code editor, feedback, maker) are never play shortcuts. */
 function typingTarget(el: EventTarget | null): boolean {
@@ -490,6 +491,15 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   const [deleted, setDeleted] = useState<{ r: Routine; spot: Spot; block: Block } | null>(null);
   const deletedTimer = useRef<number | undefined>(undefined);
   const [confirmClear, setConfirmClear] = useState(false);
+  // Once per player: show that a line slides left to delete (see deleteHint.ts).
+  const [hintSeen, setHintSeen] = useState(deleteHintSeen);
+  const seeHint = () => {
+    if (hintSeen) return;
+    markDeleteHintSeen();
+    setHintSeen(true);
+  };
+  const showDeleteHint =
+    tab !== 'code' && !playing && !deleted && wantsDeleteHint({ tutorial: progress.tutorial, floorId: level.id, lines: countBlocks(list), seen: hintSeen });
 
   const cursorSpot = (): Spot => editor.state.cursor[routine] ?? { parent: null, index: list.length };
   const canAdd = (cmd: PaletteCommand, spot: Spot = cursorSpot()) => {
@@ -538,6 +548,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     if (!spot || !removed) return;
     editor.remove(routine, id);
     fx.remove();
+    seeHint();
     setDeleted({ r: routine, spot, block: removed });
     window.clearTimeout(deletedTimer.current);
     deletedTimer.current = window.setTimeout(() => setDeleted(null), 4000); // ED-3
@@ -908,7 +919,19 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
                 editor.setCond(routine, id, c);
               }}
               recursion={level.recursion ? (routine === 'main' ? 'main' : 'fn') : undefined}
+              peek={showDeleteHint}
             />
+          )}
+          {showDeleteHint && (
+            <div className="undo-toast delete-hint" role="status">
+              <span className="delete-hint-swipe" aria-hidden="true">
+                <Icon name="trash" size={16} />
+              </span>
+              {t('Slide a line left to delete it, or tap its bin.')}
+              <button type="button" onClick={() => (fx.tap(), seeHint())}>
+                {t('Got it')}
+              </button>
+            </div>
           )}
           {deleted && (
             <div className="undo-toast" role="status">

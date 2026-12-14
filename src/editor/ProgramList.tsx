@@ -1,6 +1,8 @@
 // The program as visible slots (LS-1): filled lines, a dashed insert cursor, and empty boxes up to the limit.
 // Loops show as a header, their body indented under it, and a foot that closes them (ED-5).
 // Tap a line to move the cursor (ED-2), long-press and drag to move it (ED-2), swipe left to delete (ED-3).
+// The line you are on (just before the cursor, or the one you last tapped) also shows a bin button,
+// so deleting never depends on knowing the swipe.
 // The drag context itself lives in dnd.tsx, so palette commands can be dropped in here too.
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +20,7 @@ import { flatten, sameSpot, subtreeIds } from './rows';
 import { msg, t, tn } from '../i18n';
 import { reducedMotion } from '../a11y/motion';
 import { announce } from '../a11y/announce';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   blocks: Block[];
@@ -40,6 +43,8 @@ interface Props {
    * it) and 'fn' marks each call inside a function as going one level down.
    */
   recursion?: 'main' | 'fn';
+  /** First-time hint: the picked line slides left once to show the Delete behind it. */
+  peek?: boolean;
 }
 
 const SWIPE_DELETE_PX = 72;
@@ -75,6 +80,8 @@ function LineRow({
   onDelete,
   onNudge,
   extra,
+  picked,
+  peek,
 }: {
   row: Extract<EditorRow, { kind: 'line' | 'loop' }>;
   active: boolean;
@@ -86,6 +93,9 @@ function LineRow({
   /** Alt+Up / Alt+Down: move this line one place, for keyboard users. */
   onNudge(dir: -1 | 1): void;
   extra?: ReactNode;
+  /** The line you are on: it shows the bin button. */
+  picked?: boolean;
+  peek?: boolean;
 }) {
   const { block } = row;
   const drag = useDraggable({ id: block.id });
@@ -150,6 +160,9 @@ function LineRow({
   };
 
   const armed = dx < -SWIPE_DELETE_PX;
+  // The bin steps aside while the line is being slid (the red Delete behind it says the same).
+  const bin = picked && dx === 0 && !leaving && !dragging;
+  const stop = (e: PointerEvent) => e.stopPropagation();
   // What the highlight shows, in words: the line that crashed, turns that cancel out.
   const state = crashed ? ` ${t('LoopBot crashed here.')}` : cancels ? ` ${t('This turn cancels out the one next to it.')}` : '';
   const label =
@@ -162,13 +175,14 @@ function LineRow({
         self.current = el;
       }}
       style={{ ['--depth' as string]: row.depth }}
-      className={`row${row.depth ? ' nested' : ''}${row.kind === 'loop' ? ' loop-head' : ''}${dragging || dimmed ? ' placeholder' : ''}${active ? ' active' : ''}${crashed ? ' crashed' : ''}${cancels ? ' cancels' : ''}`}
+      className={`row${row.depth ? ' nested' : ''}${row.kind === 'loop' ? ' loop-head' : ''}${dragging || dimmed ? ' placeholder' : ''}${active ? ' active' : ''}${crashed ? ' crashed' : ''}${cancels ? ' cancels' : ''}${bin ? ' picked' : ''}${peek && bin ? ' peek' : ''}`}
       onPointerDown={down}
       onPointerMove={moveP}
       onPointerUp={up}
       onPointerCancel={cancel}
     >
       <span className={`swipe-bg${armed ? ' armed' : ''}`} aria-hidden="true">
+        <Icon name="trash" size={18} />
         {t('Delete')}
       </span>
       <button
@@ -201,7 +215,30 @@ function LineRow({
           {t('Delete line {n}', { n: row.line })}
         </button>
       </span>
-      {extra}
+      {(bin || extra) && (
+        <span className="row-tools">
+          {bin && (
+            // Screen readers and keyboards already have Delete line n (below) and the Delete key,
+            // so this one stays out of the tab order and the reading order.
+            <button
+              type="button"
+              className="row-del"
+              tabIndex={-1}
+              aria-hidden="true"
+              title={t('Delete')}
+              onPointerDown={stop}
+              onPointerUp={stop}
+              onClick={() => {
+                setLeaving(true);
+                window.setTimeout(onDelete, reducedMotion() ? 0 : 120);
+              }}
+            >
+              <Icon name="trash" size={20} />
+            </button>
+          )}
+          {extra}
+        </span>
+      )}
     </li>
   );
 }
@@ -366,10 +403,21 @@ function EmptySlot({ n, onTap }: { n: number; onTap(): void }) {
   );
 }
 
-export function ProgramList({ blocks, limit, cursor, activeIds, crashId, cancelIds, onCursor, onDelete, onMove, onTimes, conditions, onCond, recursion }: Props) {
+export function ProgramList({ blocks, limit, cursor, activeIds, crashId, cancelIds, onCursor, onDelete, onMove, onTimes, conditions, onCond, recursion, peek }: Props) {
   const { dragId, fromPalette, dropSpot } = useDragState();
   const { setNodeRef } = useDroppable({ id: LIST_ID });
   const rows = useMemo(() => flatten(blocks), [blocks]);
+  // The line you are on: the one you last tapped while the cursor is still where that tap put it,
+  // otherwise the line just before the cursor (so a command you just added can go again in one tap).
+  const [tapped, setTapped] = useState<{ id: string; at: Spot | null } | null>(null);
+  const here: Spot = cursor ?? { parent: null, index: blocks.length };
+  const sameAt = (a: Spot | null, b: Spot | null) => (a == null || b == null ? a == null && b == null : sameSpot(a, b));
+  const picked =
+    dragId || activeIds.size
+      ? null
+      : tapped && sameAt(tapped.at, cursor) && findBlock(blocks, tapped.id)
+        ? tapped.id
+        : (rows.find((r) => r.kind !== 'else' && sameSpot(r.after, here))?.block.id ?? null);
   const used = countBlocks(blocks);
   const empty = Math.max(0, limit - used);
   const room = used < limit;
@@ -430,15 +478,18 @@ export function ProgramList({ blocks, limit, cursor, activeIds, crashId, cancelI
               cancels={cancelIds?.has(block.id)}
               dimmed={dimmed.has(block.id)}
               // A line puts the cursor after it; a header puts it at the end of the first body.
-              onTap={() =>
-                onCursor(
+              onTap={() => {
+                const at =
                   row.kind === 'loop'
                     ? { parent: block.id, index: childLists(row.block)[0].list.length }
                     : row.after.parent == null && row.after.index === blocks.length
                       ? null
-                      : row.after,
-                )
-              }
+                      : row.after;
+                setTapped({ id: block.id, at });
+                onCursor(at);
+              }}
+              picked={picked === block.id}
+              peek={peek}
               onDelete={() => onDelete(block.id)}
               onNudge={(dir) => nudge(row, dir)}
               extra={
