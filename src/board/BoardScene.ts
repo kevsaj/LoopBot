@@ -9,6 +9,7 @@ import type { Facing, PartnerName, Tile, World } from '../sim/types';
 import { ahead, isWalkable, surfaceHeight } from '../sim/world';
 import { webglRenderTargetsWork } from './webglProbe';
 import { onMotionChange, reducedMotion } from '../a11y/motion';
+import { moreContrast } from '../a11y/contrast';
 import { boardRatio, FrameWatch, stepDown } from './quality';
 import { CANDY_LIGHTS, colourfulOn, FLAVOURS, flavourOf } from '../colourful';
 import { arc, bumpMs, glide, moveMs } from '../fx/feel';
@@ -804,6 +805,9 @@ export class BoardScene extends Phaser.Scene {
   private botArrow!: Phaser.GameObjects.Graphics;
   /** A curved arrow over LoopBot's head that sweeps round while it turns in place. Drawn above the board, so walls never hide it. */
   private turnRing!: Phaser.GameObjects.Graphics;
+  /** The facing arrow when it lies on the next tile (facing away, or facing a crate, step or wall): drawn in the board layer at that tile's depth, so what stands there never hides it. */
+  private botArrowAhead!: Phaser.GameObjects.Graphics;
+  private echoArrowAhead!: Phaser.GameObjects.Graphics;
   private ready = false;
   private pending: BoardUpdate | null = null;
   /** Twin Spires: Echo, the second bot (CR-TWIN). Hidden on every other floor. */
@@ -834,6 +838,9 @@ export class BoardScene extends Phaser.Scene {
     // idle bob: LoopBot hovers gently, like a toy
     this.bob(this.botInner, 0);
     this.layer.add(this.bot);
+    this.botArrowAhead = this.add.graphics();
+    this.echoArrowAhead = this.add.graphics();
+    this.layer.add([this.botArrowAhead, this.echoArrowAhead]);
     this.echoBody = this.add.graphics();
     this.echoArrow = this.add.graphics();
     const echoInner = this.add.container(0, 0, [this.echoBody]);
@@ -1313,7 +1320,7 @@ export class BoardScene extends Phaser.Scene {
 
   private drawStatic(w: World) {
     for (const child of [...this.layer.list]) {
-      if (child === this.bot || child === this.echo) continue;
+      if (child === this.bot || child === this.echo || child === this.botArrowAhead || child === this.echoArrowAhead) continue;
       this.tweens.killTweensOf(child);
       child.destroy();
     }
@@ -1508,29 +1515,65 @@ export class BoardScene extends Phaser.Scene {
 
   /**
    * A small glowing chevron on the floor in front of LoopBot. It lies flat, so it points the
-   * right way from all four views. It stays on LoopBot's own tile, so it never paints over a
-   * wall, crate or step. The one exception: facing away from the camera, the body would hide
-   * it, so it sits just across the edge on the next tile, but only when that tile is clear floor.
+   * right way from all four views, and a dark rim keeps it readable on pale floors, ice and candy
+   * colours alike. It lies on the next tile, on top of whatever is there (floor, a crate, a step,
+   * a wall top): the thing a forward or a pick up would meet, and clear of LoopBot's body, which
+   * hid it on its own tile. Over a gap or the edge while facing the camera, it stays on
+   * LoopBot's own tile; while turning, too, so it swings round with the body.
    */
-  private drawArrow(w: World, crashed: boolean, angle: number = FACINGS.indexOf(w.bot.facing), g = this.botArrow) {
-    g.clear();
+  private drawArrow(w: World, crashed: boolean, angle: number = FACINGS.indexOf(w.bot.facing), echo = false) {
+    const own = echo ? this.echoArrow : this.botArrow;
+    const fore = echo ? this.echoArrowAhead : this.botArrowAhead;
+    own.clear();
+    fore.clear();
     const { fx, fy, sx, sy } = this.screenFacing(angle);
     const turning = Math.abs(angle - Math.round(angle)) > 0.001;
-    const at = (along: number, across: number) => ({ x: fx * along + sx * across, y: fy * along + sy * across });
-    const next = ahead(w);
-    const clear =
-      isWalkable(w, next) && w.boxes[next.y][next.x] === 0 && surfaceHeight(w, next) === surfaceHeight(w, { x: w.bot.x, y: w.bot.y });
-    // Front-facing it fills the front half of LoopBot's tile (the next tile is drawn over
-    // anything past the edge); back-facing it sits on the next tile, clear of the body.
-    const [from, to] = fy > 0 || turning ? [0.46, 0.98] : clear ? [1.0, 1.52] : [0.46, 0.98];
-    const tip = at(to, 0);
-    const l = at(from, -0.42);
-    const r = at(from, 0.42);
-    const notch = at(from + 0.16, 0);
-    g.fillStyle(crashed ? C.crash : C.eye, 0.95);
-    g.fillPoints([tip, r, notch, l], true);
-    g.lineStyle(1, 0x2b2440, 0.5);
-    g.strokePoints([tip, r, notch, l], true);
+    let lift = 0;
+    let onNext = false;
+    if (!turning) {
+      const next = ahead(w);
+      const inside = next.x >= 0 && next.y >= 0 && next.x < w.w && next.y < w.h;
+      const tile = inside ? w.tiles[next.y][next.x] : null;
+      const solid = !!tile && tile.type !== 'gap';
+      if (solid) {
+        const top = surfaceHeight(w, next) + (tile.type === 'wall' ? WALL_H : 0);
+        lift = (top - surfaceHeight(w, { x: w.bot.x, y: w.bot.y })) * HU;
+      }
+      // Facing the camera over a gap or the board's edge, it stays on LoopBot's own tile.
+      onNext = fy < 0 || solid;
+      if (onNext) {
+        // over everything on the next tile (crates stack at +2, +3, ...), under the row after it
+        const grid = this.toGrid(w, next.x, next.y);
+        const at = this.botPos(w);
+        fore.setPosition(at.sx, at.sy).setDepth((grid.rx + grid.ry) * 10 + 9);
+      }
+    }
+    if (!onNext) lift = 0;
+    const g = onNext ? fore : own;
+    const [from, to] = !onNext ? [0.46, 0.98] : fy < 0 ? [1.28, 1.8] : lift > 0 ? [1.5, 2.02] : [1.1, 1.62];
+    const at = (along: number, across: number, down = 0) =>
+      new Phaser.Geom.Point(fx * along + sx * across, fy * along + sy * across - lift + down);
+    const shape = (down = 0) => [at(to, 0, down), at(from, 0.42, down), at(from + 0.16, 0, down), at(from, -0.42, down)];
+    const strong = moreContrast();
+    // a soft dark drop under the chevron lifts it off the floor colour
+    g.fillStyle(C.visor, strong ? 0.6 : 0.4);
+    g.fillPoints(shape(1.6), true);
+    g.fillStyle(crashed ? C.crash : C.eye, 1);
+    g.fillPoints(shape(), true);
+    g.lineStyle(strong ? 2 : 1.5, C.visor, strong ? 1 : 0.85);
+    g.strokePoints(shape(), true);
+  }
+
+  /**
+   * A short nudge of the facing arrow, forward and back twice, when a floor opens and after each
+   * turn, so the eye goes to it. Off with reduce motion: the arrow just stays put.
+   */
+  private nudgeArrow(delay = 0) {
+    if (this.reduced) return;
+    const { fx, fy } = this.screenFacing(this.shownAngle);
+    for (const g of [this.botArrow, this.botArrowAhead]) {
+      this.tweens.add({ targets: g, x: `+=${fx * 0.2}`, y: `+=${fy * 0.2}`, duration: 200, yoyo: true, repeat: 1, delay, ease: 'Sine.easeInOut' });
+    }
   }
 
   private drawBot(w: World, crashed: boolean, facing: Facing | number = w.bot.facing) {
@@ -1762,7 +1805,9 @@ export class BoardScene extends Phaser.Scene {
           draw(t);
         },
         onComplete: () => {
-          if (this.world === w) this.drawBot(w, crashed);
+          if (this.world !== w) return;
+          this.drawBot(w, crashed);
+          this.nudgeArrow();
         },
       });
     }
@@ -1831,7 +1876,11 @@ export class BoardScene extends Phaser.Scene {
     if (fresh) this.look = 0;
     this.tweens.killTweensOf(this.turnRing);
     this.turnRing.clear();
+    this.tweens.killTweensOf([this.botArrow, this.botArrowAhead]);
+    this.botArrow.setPosition(0, 0);
     this.drawBot(w, hurt);
+    // A floor opening, or a reset that puts LoopBot back: point out which way it faces.
+    if (!prev || (fresh && (prev.bot.x !== w.bot.x || prev.bot.y !== w.bot.y || prev.bot.facing !== w.bot.facing))) this.nudgeArrow(350);
     this.tweens.killTweensOf(this.bot);
     this.bot.setScale(1);
     const dur = moveMs(u.stepMs);
@@ -1999,7 +2048,7 @@ export class BoardScene extends Phaser.Scene {
     const g = this.echoBody;
     g.clear();
     const { fx, fy } = this.screenFacing(angle);
-    this.drawArrow(w, crashed, angle, this.echoArrow);
+    this.drawArrow(w, crashed, angle, true);
     const paint = w.partner ? PARTNER_PAINT[w.partner] : null;
     const P = paint ?? ECHO;
     const body = crashed ? C.crash : P.body;
@@ -2049,6 +2098,7 @@ export class BoardScene extends Phaser.Scene {
     this.echo.setScale(1);
     if (!w.twin) {
       this.echo.setVisible(false);
+      this.echoArrowAhead.clear();
       return;
     }
     this.echo.setVisible(true);
