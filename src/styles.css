@@ -467,6 +467,106 @@ select:focus-visible {
   background: var(--bad);
   color: #2a0b0b;
 }
+/* The swipe background carries the bin too, so the slide and the button read as the same action. */
+.swipe-bg {
+  gap: var(--sp-1);
+}
+/* The line you are on: a bin button at its right end (and to the left of a loop's − 3 +). */
+.row-tools {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.row-tools > .times,
+.row-tools > .cond,
+.row-tools > .depth-down {
+  position: static;
+  transform: none;
+}
+.row-del {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #5a2a32;
+  color: #ffb3b3;
+  touch-action: manipulation;
+}
+.row-del::after {
+  /* 44 x 44 to tap, without taking more room. */
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.row-del:active {
+  background: var(--bad);
+  color: #2a0b0b;
+}
+.row.picked .line-tile {
+  padding-right: 52px;
+}
+.row.loop-head.picked .line-tile {
+  padding-right: 164px;
+}
+/* First-time hint: the line you are on slides left twice to show the Delete behind it. */
+.row.peek .row-btn {
+  animation: swipe-peek 1.4s ease-in-out 0.5s 2;
+}
+@keyframes swipe-peek {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35%,
+  60% {
+    transform: translateX(-116px);
+  }
+}
+/* The bin steps aside while the line slides, so the red Delete behind it reads clearly. */
+.row.peek .row-tools {
+  animation: swipe-peek-tools 1.4s ease-in-out 0.5s 2;
+}
+@keyframes swipe-peek-tools {
+  0%,
+  15%,
+  80%,
+  100% {
+    opacity: 1;
+  }
+  30%,
+  65% {
+    opacity: 0;
+  }
+}
+.delete-hint {
+  padding-left: 10px;
+  text-align: left;
+}
+.delete-hint button {
+  white-space: nowrap;
+}
+.delete-hint-swipe {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #5a2a32;
+  color: #ffb3b3;
+}
+:root.reduce-motion .row.peek .row-btn,
+:root.reduce-motion .row.peek .row-tools {
+  animation: none;
+}
 .line-tile {
   display: flex;
   align-items: center;
