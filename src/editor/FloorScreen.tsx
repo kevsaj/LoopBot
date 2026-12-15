@@ -1015,6 +1015,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       {showResults && outcome?.status === 'cleared' && (
         <ResultsCard
           floorNumber={floorNumber}
+          floorId={level.id}
           tower={Number(/^t(\d+)-/.exec(level.id)?.[1] ?? 1)}
           floorCount={floorCount}
           earned={earned}

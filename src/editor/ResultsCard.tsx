@@ -4,6 +4,7 @@
 import { Icon } from '../ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { shareText, type ShareResult } from '../share';
+import { track } from '../telemetry';
 import { DEFAULT_HOUR, declineReminder, hourLabel, loadReminder, remindersAvailable, setReminder } from '../reminder';
 import { fx } from '../audio/feedback';
 import { burst, reducedMotion, stop } from '../fx/confetti';
@@ -15,6 +16,8 @@ import { beatsPar } from '../progress';
 
 interface Props {
   floorNumber: number;
+  /** The floor's id, for the anonymous 'share' stat. */
+  floorId?: string;
   /** Which tower the floor is in, for the end-of-tower message. */
   tower?: number;
   floorCount: number;
@@ -46,7 +49,7 @@ interface Props {
 const STAR_MS = 420;
 const HEADLINE = ['', msg('Floor cleared'), msg('Nice work!'), msg('Perfect run!')];
 
-export function ResultsCard({ floorNumber, tower = 1, floorCount, earned, prevBest, commands, steps, par, outro, onClose, onRetry, onNext, onTower, daily, custom, overflow, nudge, onShareImage, onSurvey }: Props) {
+export function ResultsCard({ floorNumber, floorId = '', tower = 1, floorCount, earned, prevBest, commands, steps, par, outro, onClose, onRetry, onNext, onTower, daily, custom, overflow, nudge, onShareImage, onSurvey }: Props) {
   const calm = reducedMotion();
   const [shown, setShown] = useState(calm ? 3 : 0);
   const starsRef = useRef<HTMLDivElement>(null);
@@ -105,6 +108,7 @@ export function ResultsCard({ floorNumber, tower = 1, floorCount, earned, prevBe
     // The daily always has its text line to fall back on if the picture can't be made.
     if (daily && (r === 'failed' || !onShareImage)) r = await shareText(daily.share);
     setSharing(false);
+    if (r === 'shared' || r === 'copied' || r === 'saved') track({ type: 'share', floor: floorId, result: daily ? (daily.boss ? 'boss' : 'daily') : custom ? 'custom' : 'floor' });
     if (r === 'copied') setShared(t('Copied! Paste it anywhere.'));
     else if (r === 'saved') setShared(t('Picture saved. Post it anywhere.'));
     else if (r === 'failed') setShared(t("Couldn't share from here."));
