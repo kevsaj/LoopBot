@@ -21,7 +21,7 @@ import { shareImage } from '../share';
 import { canvasToBlob, drawShareCard } from '../shareImage';
 import { towerOf } from '../levels/towers';
 import { LEVELS } from '../levels';
-import { STEP_HELP_AFTER, introPalette, isIntroFloor, newCommands, nextStep, pathPreview } from './firstFloors';
+import { STEP_HELP_AFTER, introPalette, isGuideFloor, isIntroFloor, newCommands, nextStep, pathPreview } from './firstFloors';
 import type { BoardUpdate } from '../board/BoardScene';
 import { BackButton, Icon } from '../ui/Icon';
 import { fx } from '../audio/feedback';
@@ -428,7 +428,9 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
             : tn(o.steps, '> program ended after {n} step. Not there yet: add more commands.', '> program ended after {n} steps. Not there yet: add more commands.'),
         );
         announce(describeBrief(world));
-        fx.denied();
+        // Floor 1's starter stops short on purpose: that run is a first step, so it doesn't get the "no" buzz.
+        if (level.id === 't1-f01') fx.onTheWay();
+        else fx.denied();
         setMissed((n) => n + 1);
         fail();
       }
@@ -683,11 +685,21 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     setTerminal(t('> added the next step: {command}. Press Run.', { command: `${meta.glyph} ${t(meta.label)}` }));
     track({ type: 'hint', floor: level.id, tier: 0, free: true });
   };
-  // Floors 1 to 3: dotted footsteps show where the program will take LoopBot, until Run.
+  // Floors 1 to 3: dotted footsteps show where the program will take LoopBot, until Run. Floors 1
+  // and 2 add the faint way on to the exit, and keep it after a run that stopped short.
+  const stoppedShort = outcome?.status === 'ended' && isGuideFloor(level.id);
   const preview = useMemo(
-    () => (progress.tutorial && !custom && !daily && !overflow && !playing && steps === 0 ? pathPreview(level, program) : null),
-    [progress.tutorial, custom, daily, overflow, playing, steps, level, program],
+    () =>
+      progress.tutorial && !custom && !daily && !overflow && !playing && (steps === 0 || stoppedShort) ? pathPreview(level, program) : null,
+    [progress.tutorial, custom, daily, overflow, playing, steps, stoppedShort, level, program],
   );
+  // Floor 1 after a short run: say how far is left, in forwards, instead of a general "not far enough".
+  const tipText =
+    tut === 'more' && level.id === 't1-f01' && preview && preview.left > 0
+      ? tn(preview.left, 'Nearly there! Add {n} more ↑ forward to reach the exit.', 'Good start! Add {n} more ↑ forward to reach the exit.')
+      : tut
+        ? t(TUTORIAL_TEXT[tut])
+        : '';
 
   return (
     <main className={`floor${tab === 'code' && typing ? ' typing-code' : ''}${overflow ? ' ovf-floor' : ''}`}>
@@ -788,7 +800,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           {showTip && tut && !helpStep && (
             // A tap anywhere on the tip hides it; the × is the button for keyboards and screen readers.
             <div className={`tutorial-bubble tut-${tut}`} role="status" onClick={() => (fx.tap(), setTipDismissed(tipKey))}>
-              <span>{t(TUTORIAL_TEXT[tut])}</span>
+              <span>{tipText}</span>
               <button type="button" className="tip-x" aria-label={t('Hide this tip')}>
                 ×
               </button>

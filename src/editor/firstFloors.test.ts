@@ -49,9 +49,41 @@ describe('first floors', () => {
     expect(p?.crashAt).toEqual({ x: 3, y: 1, facing: 'east' });
   });
 
-  it('shows nothing for an empty program or after Floor 3', () => {
-    expect(pathPreview(level('t1-f01'), { main: [] } as never)).toBeNull();
+  it('shows nothing for an empty program on Floor 3, or after Floor 3', () => {
+    expect(pathPreview(level('t1-f03'), { main: [] } as never)).toBeNull();
     expect(pathPreview(level('t1-f04'), prog('t1-f04', 'forward'))).toBeNull();
+  });
+
+  it("shows Floor 1's starter as a first step, with the way on to the exit as a ghost route", () => {
+    const p = pathPreview(level('t1-f01'), prog('t1-f01', 'forward'));
+    expect(p?.tiles.map((t) => t.x)).toEqual([1, 2]);
+    expect(p?.ghost.map((t) => t.x)).toEqual([2, 3, 4]);
+    expect(p?.left).toBe(2);
+  });
+
+  it('shows the whole way round the corner on an empty Floor 2, before the first Run', () => {
+    const p = pathPreview(level('t1-f02'), { main: [] } as never);
+    expect(p?.tiles).toEqual([{ x: 1, y: 1 }]);
+    expect(p?.ghost).toEqual([
+      { x: 1, y: 1 },
+      { x: 2, y: 1 },
+      { x: 3, y: 1 },
+      { x: 3, y: 2 },
+      { x: 3, y: 3 },
+    ]);
+    expect(p?.left).toBe(5);
+  });
+
+  it('keeps the ghost route going from where a short program stops, and drops it on a clear or a crash', () => {
+    expect(pathPreview(level('t1-f02'), prog('t1-f02', 'forward forward turn_right'))?.ghost).toEqual([
+      { x: 3, y: 1 },
+      { x: 3, y: 2 },
+      { x: 3, y: 3 },
+    ]);
+    expect(pathPreview(level('t1-f01'), prog('t1-f01', 'forward forward forward'))?.ghost).toEqual([]);
+    expect(pathPreview(level('t1-f02'), prog('t1-f02', 'forward forward forward'))?.ghost).toEqual([]);
+    // Floor 3 keeps its plain preview: the crate makes a ghost route more confusing than helpful.
+    expect(pathPreview(level('t1-f03'), prog('t1-f03', 'pick_up'))?.ghost).toEqual([]);
   });
 
   const acts = (p: { main: { kind: string; action?: string }[] }) => p.main.map((b) => b.action).join(' ');
