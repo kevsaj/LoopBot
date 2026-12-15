@@ -136,8 +136,11 @@ function setup() {
 
 function setupFloors_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName('Floors') || ss.insertSheet('Floors', 0);
-  sh.clear();
+  // Rebuilt from scratch each time: clear() leaves a Sheets table (Format > Convert to table) in place,
+  // and a table's typed columns refuse setNumberFormat. Everything on this tab is made here anyway.
+  var old = ss.getSheetByName('Floors');
+  if (old) ss.deleteSheet(old);
+  var sh = ss.insertSheet('Floors', 0);
   var head = ['floor', 'players tried', 'players cleared', 'players stuck', 'stuck %', 'avg runs to clear', 'avg minutes to clear', 'hints used', 'crashed runs', 'gave up visits'];
   sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   sh.setFrozenRows(1);
