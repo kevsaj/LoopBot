@@ -37,7 +37,16 @@ stays the same.
   *players stuck* is tried minus cleared, and *stuck %* is shaded red as it rises. Sort by it to
   find the floors to fix. Also: average runs and minutes to clear, hints used, crashed runs, and
   visits that ended without a clear.
-- **Events**: raw rows (session, floor_start, run, hint, floor_clear, floor_leave).
+- **Funnel**: the first-minutes and return numbers, one column for everyone and one per app
+  version a player started on, so a new build can be compared with the last. Rows: pressed Run in
+  the first session, median time to first Run, Floor 1 and Floor 2 clear rate, reached Floor 5 in
+  the first session, back the next day, back a week or more later, daily shares per daily solver,
+  and players who shared anything. Each cell reads "64% (18/28)". `setup()` builds it and adds a
+  timer that rebuilds it every morning; run **refreshFunnel** to update it on the spot. To leave
+  your own test phones out, put their install ids in `FUNNEL_SKIP` at the top of the Funnel code.
+- **Events**: raw rows (session, floor_start, run, hint, floor_clear, floor_leave, under_par,
+  share). `replay_saved`, `link_opened`, `cozy_on` and `first_launch_skip` are accepted already for
+  features still to come.
 - **Feedback**: every message, with mood (stuck / bug / idea / love it), floor and app version.
   You also get each one by email at kisstudios98@gmail.com.
 
@@ -45,7 +54,8 @@ stays the same.
 
 A random install id made on the device, app version, platform (android/web), and per floor:
 starts, run results (cleared / crashed / ended short, command and step counts), hints revealed,
-stars, and seconds on the floor. Feedback messages carry mood, floor, version and platform.
+stars, seconds on the floor, and when something was shared (what kind: daily, floor or player-made
+floor, never the text or picture). Feedback messages carry mood, floor, version and platform.
 No name, email, account, advertising id, device id or location. Players can turn stats off in
 Settings; that also deletes the install id and anything not yet sent. Google receives requests to
 the script (and with them the device's IP address) as the hosting provider; the script does not

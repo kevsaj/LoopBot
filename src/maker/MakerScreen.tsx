@@ -10,6 +10,7 @@ import type { Goal, PaletteCommand, Sensor } from '../sim/types';
 import { fx } from '../audio/feedback';
 import { COMMAND_META } from '../editor/commands';
 import { shareText } from '../share';
+import { track } from '../telemetry';
 import type { Draft, SavedFloor, Tool } from './draft';
 import {
   ALL_COMMANDS,
@@ -420,6 +421,7 @@ function ShareSheet({ code, title, par, onClose }: { code: string; title: string
   const share = async () => {
     fx.tap();
     const r = await shareText(t('Can you solve my LoopBot floor "{title}"? Open the Floor maker, tap Play a code and enter:', { title }) + `\n${code}`);
+    if (r === 'shared' || r === 'copied') track({ type: 'share', floor: '', result: 'maker' });
     if (r === 'copied') setNote(t('Copied! Paste it anywhere.'));
     else if (r === 'failed') setNote(t("Couldn't share from here. Copy the code by hand."));
   };
@@ -526,6 +528,7 @@ function MyFloorsSheet({ onEdit, onPlay, onClose }: { onEdit(f: SavedFloor): voi
                     onClick={async () => {
                       fx.tap();
                       const r = await shareText(t('Can you solve my LoopBot floor "{title}"? Open the Floor maker, tap Play a code and enter:', { title: f.title }) + `\n${f.code}`);
+                      if (r === 'shared' || r === 'copied') track({ type: 'share', floor: '', result: 'maker' });
                       setNote(r === 'copied' ? t('Copied! Paste it anywhere.') : r === 'failed' ? t("Couldn't share from here.") : null);
                     }}
                   >

@@ -15,6 +15,7 @@ import { DailyButton } from './daily/DailyButton';
 import type { DailyState } from './daily';
 import { t } from './i18n';
 import { useColourful } from './colourful';
+import { markWhatsNewSeen, whatsNewNote } from './whatsNew';
 
 interface Props {
   levels: LevelFile[];
@@ -83,6 +84,8 @@ export function TitleScreen({ levels, towerLabel, progress, booted, onBooted, on
   const open = ids.findIndex((id, i) => isUnlocked(progress, ids, i) && !(progress.stars[id] ?? 0));
   const next = open === -1 ? ids.length - 1 : open;
   const fresh = cleared === 0;
+  // Once per update, for players who had the game already (src/whatsNew.ts).
+  const [news, setNews] = useState(() => (DEMO ? null : whatsNewNote(!fresh)));
 
   const poke = () => {
     fx.voice('poke');
@@ -135,6 +138,23 @@ export function TitleScreen({ levels, towerLabel, progress, booted, onBooted, on
       </div>
 
       <div className="title-actions">
+        {news && (
+          <div className="title-news" role="status">
+            <span className="title-news-tag">{t("What's new")}</span>
+            <span className="title-news-text">{t(news)}</span>
+            <button
+              type="button"
+              className="title-news-ok"
+              onClick={() => {
+                fx.tap();
+                markWhatsNewSeen();
+                setNews(null);
+              }}
+            >
+              {t('Got it')}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           className="pill primary title-play"

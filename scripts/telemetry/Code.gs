@@ -9,13 +9,18 @@
  * Events go to the "Events" tab, feedback to "Feedback" (and an email to FEEDBACK_EMAIL),
  * uncaught script errors from players' phones to "Errors".
  * "Floors" is a summary tab built by setup(): who tried each floor, who cleared it, who got stuck.
+ * "Funnel" is the first-minutes and return summary (one column per app version a player started
+ * on), rebuilt by setup() and then once a day by a timer that setup() adds. Run refreshFunnel()
+ * to update it on the spot.
  */
 
 var FEEDBACK_EMAIL = 'kisstudios98@gmail.com';
 var EVENT_COLS = ['received', 'install', 'version', 'platform', 'clientTime', 'type', 'floor', 'result', 'stars', 'runs', 'hints', 'seconds', 'commands', 'steps', 'run', 'tier', 'free', 'cleared'];
 var FEEDBACK_COLS = ['received', 'version', 'platform', 'mood', 'floor', 'floorTitle', 'message'];
 var ERROR_COLS = ['received', 'install', 'version', 'platform', 'message', 'where'];
-var TYPES = { session: 1, floor_start: 1, run: 1, hint: 1, floor_clear: 1, floor_leave: 1, under_par: 1 };
+// replay_saved, link_opened, cozy_on and first_launch_skip are for features still to come: accepted
+// now so a later game build can send them without redeploying this script.
+var TYPES = { session: 1, floor_start: 1, run: 1, hint: 1, floor_clear: 1, floor_leave: 1, under_par: 1, share: 1, replay_saved: 1, link_opened: 1, cozy_on: 1, first_launch_skip: 1 };
 var FLOORS = 50;
 
 function doPost(e) {
@@ -115,10 +120,21 @@ function saveError_(body) {
   sheet_('Errors', ERROR_COLS).appendRow([new Date(), clean_(body.id), clean_(body.version, 16), clean_(body.platform, 16), message, clean_(body.where, 200)]);
 }
 
-/** Run once from the editor: makes the Events, Feedback and Floors tabs. */
+/** Run once from the editor: makes the Events, Feedback, Floors and Funnel tabs, and the daily Funnel timer. */
 function setup() {
   sheet_('Events', EVENT_COLS);
   sheet_('Feedback', FEEDBACK_COLS);
+  setupFloors_();
+  refreshFunnel();
+  // One timer a day keeps the Funnel tab fresh. Old timers for it are removed first, so running
+  // setup() again never stacks them.
+  ScriptApp.getProjectTriggers().forEach(function (tr) {
+    if (tr.getHandlerFunction() === 'refreshFunnel') ScriptApp.deleteTrigger(tr);
+  });
+  ScriptApp.newTrigger('refreshFunnel').timeBased().everyDays(1).atHour(6).create();
+}
+
+function setupFloors_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName('Floors') || ss.insertSheet('Floors', 0);
   sh.clear();
@@ -154,4 +170,155 @@ function setup() {
     .build();
   sh.setConditionalFormatRules([rule]);
   sh.autoResizeColumns(1, head.length);
+}
+
+// --- Funnel ---
+// Per install: when it first appeared, which version it started on, and what it did in its first
+// session (from its first event until its next 'session' event, at most 2 hours) and on later days.
+// Days are calendar days in the script's time zone (File > Project settings).
+
+/** Install ids to leave out of the Funnel (your own test phones), e.g. ['ea9c505b-...']. */
+var FUNNEL_SKIP = [];
+var FIRST_SESSION_MAX_MS = 2 * 60 * 60 * 1000;
+
+function refreshFunnel() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ev = ss.getSheetByName('Events');
+  var data = ev && ev.getLastRow() > 1 ? ev.getRange(2, 1, ev.getLastRow() - 1, EVENT_COLS.length).getValues() : [];
+  var tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+  var skip = {};
+  FUNNEL_SKIP.forEach(function (id) {
+    skip[id] = true;
+  });
+
+  // Group rows by install, in time order.
+  var by = {};
+  data.forEach(function (r) {
+    var id = r[1];
+    if (!id || skip[id]) return;
+    var t = r[4] instanceof Date ? r[4] : r[0] instanceof Date ? r[0] : null;
+    if (!t) return;
+    (by[id] = by[id] || []).push({ t: t.getTime(), version: String(r[2]), type: r[5], floor: String(r[6]), result: String(r[7]) });
+  });
+
+  var dayOf = function (ms) {
+    return Utilities.formatDate(new Date(ms), tz, 'yyyy-MM-dd');
+  };
+  var dayNum = function (ymd) {
+    var p = ymd.split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000;
+  };
+  var today = dayNum(dayOf(Date.now()));
+
+  var players = Object.keys(by).map(function (id) {
+    var rows = by[id].sort(function (a, b) {
+      return a.t - b.t;
+    });
+    var start = rows[0].t;
+    var end = start + FIRST_SESSION_MAX_MS;
+    for (var i = 1; i < rows.length; i++) {
+      if (rows[i].type === 'session' && rows[i].t > start) {
+        end = Math.min(end, rows[i].t);
+        break;
+      }
+    }
+    var firstDay = dayNum(dayOf(start));
+    var p = { version: rows[0].version, age: today - firstDay, firstRunSec: null, run1: false, f5first: false, f1open: false, f1clear: false, f2open: false, f2clear: false, d1: false, d7: false, dailySolved: false, dailyShared: false, shared: false, extra: {} };
+    rows.forEach(function (r) {
+      var first = r.t < end;
+      var d = dayNum(dayOf(r.t)) - firstDay;
+      if (d === 1) p.d1 = true;
+      if (d >= 7) p.d7 = true;
+      if (r.type === 'run' && first && p.firstRunSec === null) {
+        p.run1 = true;
+        p.firstRunSec = Math.round((r.t - start) / 1000);
+      }
+      if (r.type === 'floor_start' && r.floor === 't1-f01') p.f1open = true;
+      if (r.type === 'floor_start' && r.floor === 't1-f02') p.f2open = true;
+      if (r.type === 'floor_start' && r.floor === 't1-f05' && first) p.f5first = true;
+      if (r.type === 'floor_clear' && r.floor === 't1-f01') p.f1clear = true;
+      if (r.type === 'floor_clear' && r.floor === 't1-f02') p.f2clear = true;
+      if (r.type === 'floor_clear' && /^daily-/.test(r.floor) && !/^daily-warmup-/.test(r.floor)) p.dailySolved = true;
+      if (r.type === 'share') {
+        p.shared = true;
+        if (r.result === 'daily' || r.result === 'boss') p.dailyShared = true;
+      }
+      if (r.type === 'replay_saved' || r.type === 'link_opened' || r.type === 'cozy_on' || r.type === 'first_launch_skip') p.extra[r.type] = true;
+    });
+    return p;
+  });
+
+  // Columns: everyone, then one per starting version (newest first).
+  var versions = {};
+  players.forEach(function (p) {
+    versions[p.version] = true;
+  });
+  var vlist = Object.keys(versions).sort(function (a, b) {
+    var x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
+    return 0;
+  });
+  var groups = [{ name: 'All players', list: players }].concat(
+    vlist.map(function (v) {
+      return { name: 'Started on ' + v, list: players.filter(function (p) { return p.version === v; }) };
+    })
+  );
+
+  var rate = function (list, eligible, hit) {
+    var d = list.filter(eligible);
+    if (!d.length) return '';
+    var n = d.filter(hit).length;
+    return Math.round((100 * n) / d.length) + '% (' + n + '/' + d.length + ')';
+  };
+  var all = function () { return true; };
+  var median = function (list) {
+    var xs = list.map(function (p) { return p.firstRunSec; }).filter(function (x) { return x !== null; }).sort(function (a, b) { return a - b; });
+    if (!xs.length) return '';
+    var m = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
+    return m + ' s (' + xs.length + ' players)';
+  };
+  var count = function (type) {
+    return function (list) {
+      var n = list.filter(function (p) { return p.extra[type]; }).length;
+      return n ? String(n) : '';
+    };
+  };
+
+  var METRICS = [
+    ['Players (installs)', '', function (l) { return String(l.length); }],
+    ['Pressed Run in first session', '95%', function (l) { return rate(l, all, function (p) { return p.run1; }); }],
+    ['Median time to first Run (from opening the app)', '10 s', median],
+    ['Cleared Floor 1 (of players who opened it)', '90%', function (l) { return rate(l, function (p) { return p.f1open; }, function (p) { return p.f1clear; }); }],
+    ['Cleared Floor 2 (of players who opened it)', '', function (l) { return rate(l, function (p) { return p.f2open; }, function (p) { return p.f2clear; }); }],
+    ['Reached Floor 5 in first session', '60%', function (l) { return rate(l, all, function (p) { return p.f5first; }); }],
+    ['Back the next day (players 2+ days old)', '35%', function (l) { return rate(l, function (p) { return p.age >= 2; }, function (p) { return p.d1; }); }],
+    ['Back a week or more later (players 8+ days old)', '15%', function (l) { return rate(l, function (p) { return p.age >= 8; }, function (p) { return p.d7; }); }],
+    ['Daily solvers who shared a daily', '10%', function (l) { return rate(l, function (p) { return p.dailySolved; }, function (p) { return p.dailyShared; }); }],
+    ['Players who shared anything', '', function (l) { return rate(l, all, function (p) { return p.shared; }); }],
+    ['Saved a replay (feature not built yet)', '', count('replay_saved')],
+    ['Opened a shared link (feature not built yet)', '', count('link_opened')],
+    ['Turned on cozy mode (feature not built yet)', '', count('cozy_on')],
+    ['First launch went straight to Floor 1 (not built yet)', '', count('first_launch_skip')],
+    ['Store page to install', '30%', function (l) { return l === players ? 'See Play Console > Store performance and App Store Connect > Analytics' : ''; }],
+  ];
+
+  var head = ['metric', 'target'].concat(groups.map(function (g) { return g.name; }));
+  var rows = METRICS.map(function (m) {
+    return [m[0], m[1]].concat(groups.map(function (g) { return m[2](g.list); }));
+  });
+  rows.push(['']);
+  rows.push(['Updated ' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm') + '. First session = until the next app open, at most 2 hours. Days are calendar days.']);
+  var width = head.length;
+  rows = rows.map(function (r) {
+    while (r.length < width) r.push('');
+    return r;
+  });
+
+  var sh = ss.getSheetByName('Funnel') || ss.insertSheet('Funnel', 1);
+  sh.clear();
+  sh.getRange(1, 1, 1, width).setValues([head]).setFontWeight('bold');
+  sh.getRange(2, 1, rows.length, width).setValues(rows);
+  sh.setFrozenRows(1);
+  sh.setFrozenColumns(2);
+  sh.autoResizeColumns(1, width);
 }

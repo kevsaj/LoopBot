@@ -4940,3 +4940,37 @@ textarea:focus-visible,
 :root.reduce-motion[data-nav] main.floor {
   animation: none;
 }
+
+/* "What's new" note: once per update, above the Play button (src/whatsNew.ts). */
+.title-news {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.title-news-tag {
+  font-weight: 700;
+  color: var(--accent);
+}
+.title-news-text {
+  flex: 1 1 100%;
+}
+.title-news-ok {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
