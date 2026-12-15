@@ -726,6 +726,8 @@ export interface PathDots {
   tiles: { x: number; y: number }[];
   /** With `facing`, the cross sits on the edge LoopBot would bump into. */
   crashAt: { x: number; y: number; facing?: Facing } | null;
+  /** Floors 1 and 2: the way on to the exit, drawn as fainter, smaller dots (its first tile is where the program stops). */
+  ghost?: { x: number; y: number }[];
 }
 
 export interface BoardUpdate {
@@ -905,7 +907,7 @@ export class BoardScene extends Phaser.Scene {
     for (const o of this.previewObjs) if (o.scene) o.destroy();
     this.previewObjs = [];
     const p = this.preview;
-    if (!p || p.tiles.length === 0) return;
+    if (!p || (p.tiles.length === 0 && !p.ghost?.length)) return;
     const at = (x: number, y: number) => {
       const grid = this.toGrid(w, x, y);
       const h = w.tiles[y]?.[x] ? surfaceHeight(w, { x, y }) : 0;
@@ -927,6 +929,15 @@ export class BoardScene extends Phaser.Scene {
       // a small dot at the edge between the tiles, a bigger one on the tile
       dot((a.sx + b.sx) / 2, (a.sy + b.sy) / 2, Math.max(a.depth, b.depth), 3, C.eye, 0.6);
       dot(b.sx, b.sy, b.depth, i === p.tiles.length - 1 ? 5.6 : 4.4, C.eye, 0.9);
+    }
+    // The ghost route on to the exit: the same dots, smaller and see-through, so it reads as "the
+    // way to go" and never as where the program goes.
+    const ghost = p.ghost ?? [];
+    for (let i = 1; i < ghost.length; i++) {
+      const a = at(ghost[i - 1].x, ghost[i - 1].y);
+      const b = at(ghost[i].x, ghost[i].y);
+      dot((a.sx + b.sx) / 2, (a.sy + b.sy) / 2, Math.max(a.depth, b.depth), 2.2, C.eye, 0.28);
+      dot(b.sx, b.sy, b.depth, 3.2, C.eye, 0.4);
     }
     if (p.crashAt) {
       const c = at(p.crashAt.x, p.crashAt.y);

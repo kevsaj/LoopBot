@@ -273,6 +273,12 @@ export const fx = {
     tone(700, 0.06, { slideTo: 440, gain: 0.08 });
     buzz('light');
   },
+  /** Floor 1: a run that stopped short but is on its way to the exit. A hopeful rise, not the "no" buzz. */
+  onTheWay() {
+    tone(523, 0.08, { type: 'sine', gain: 0.07 });
+    tone(659, 0.12, { type: 'sine', gain: 0.06, delay: 0.08 });
+    buzz('light');
+  },
   denied() {
     tone(160, 0.1, { type: 'square', gain: 0.05 });
     buzz('light');

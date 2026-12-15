@@ -295,6 +295,8 @@
  "Press Run to watch LoopBot follow your program.": "Appuie sur Lancer pour voir LoopBot suivre ton programme.",
  "Hide this tip": "Cacher cette astuce",
  "Not far enough. Add more commands and run again.": "Pas assez loin. Ajoute des commandes et relance.",
+ "Nearly there! Add {n} more ↑ forward to reach the exit.": "Presque ! Ajoute encore {n} ↑ avancer pour atteindre la sortie.",
+ "Good start! Add {n} more ↑ forward to reach the exit.": "Bon début ! Ajoute encore {n} ↑ avancer pour atteindre la sortie.",
  "↺ ↻ Turns spin LoopBot in place. Use them to go round corners.": "↺ ↻ Les virages font pivoter LoopBot sur place. Sers-t'en pour tourner aux coins.",
  "↻ A turn spins LoopBot in place without moving it. After it, ↑ forward goes the new way.": "↻ Un virage fait pivoter LoopBot sur place sans le déplacer. Ensuite, ↑ avancer va dans la nouvelle direction.",
  "↻ then ↺ cancel out: LoopBot ends up facing the same way. Keep just one turn.": "↻ puis ↺ s'annulent : LoopBot reste tourné du même côté. Garde un seul virage.",

@@ -6,6 +6,11 @@
 // - the palette only shows the commands the floor has (no greyed-out locked ones yet),
 // - a command the floor brings in for the first time wears a "New" badge,
 // - a dotted path on the board previews where the program will take LoopBot (Floors 1 to 3).
+//
+// Stats again (Dec 2026): newer players did press Run on Floor 1, but a third of those who left
+// pressed it once (the one-forward starter stops short), heard the "no" buzz and quit. Most who
+// quit on Floor 2 left before their first Run. So Floors 1 and 2 also show a faint "ghost" route
+// from where the program stops to the exit, from the moment the floor opens and after a short run.
 
 import type { Action, Facing, LevelFile, PaletteCommand, Program, World } from '../sim/types';
 import { Runner } from '../sim/interpreter';
@@ -19,6 +24,13 @@ export const INTRO_FLOORS = ['t1-f01', 't1-f02', 't1-f03', 't1-f04', 't1-f05'];
 
 /** Floors that show the dotted path preview: walking, turning and the first crate. */
 const PREVIEW_FLOORS = new Set(['t1-f01', 't1-f02', 't1-f03']);
+
+/** Floors that also show the faint route on to the exit (walking and the first corner). */
+const GUIDE_FLOORS = new Set(['t1-f01', 't1-f02']);
+
+export function isGuideFloor(id: string): boolean {
+  return GUIDE_FLOORS.has(id);
+}
 
 export function isIntroFloor(id: string): boolean {
   return INTRO_FLOORS.includes(id);
@@ -51,6 +63,13 @@ export interface PathPreview {
   crashAt: { x: number; y: number; facing: Facing } | null;
   /** True when the program would clear the floor. */
   clears: boolean;
+  /**
+   * Floors 1 and 2: the tiles of the shortest way on from where the program stops to the exit (that
+   * tile first), drawn fainter. Empty when the program clears, crashes, or on other floors.
+   */
+  ghost: { x: number; y: number }[];
+  /** How many commands that shortest way on takes (0 when there is no ghost route). */
+  left: number;
 }
 
 /**
@@ -59,7 +78,13 @@ export interface PathPreview {
  * empty program.
  */
 export function pathPreview(level: LevelFile, program: Program, maxSteps = 60): PathPreview | null {
-  if (!PREVIEW_FLOORS.has(level.id) || program.main.length === 0) return null;
+  if (!PREVIEW_FLOORS.has(level.id)) return null;
+  if (program.main.length === 0) {
+    // An empty program: only the guide floors show something, the whole way as a ghost route.
+    if (!GUIDE_FLOORS.has(level.id)) return null;
+    const w = createWorld(level);
+    return { tiles: [{ x: w.bot.x, y: w.bot.y }], crashAt: null, clears: false, ...ghostFrom(level, w) };
+  }
   const r = new Runner(program, level);
   const start: World = r.snapshot();
   const tiles = [{ x: start.bot.x, y: start.bot.y }];
@@ -76,7 +101,23 @@ export function pathPreview(level: LevelFile, program: Program, maxSteps = 60): 
     const w = r.snapshot();
     crashAt = { x: w.bot.x, y: w.bot.y, facing: w.bot.facing };
   }
-  return { tiles, crashAt, clears: o?.status === 'cleared' };
+  const clears = o?.status === 'cleared';
+  const ghost = !clears && !crashAt && GUIDE_FLOORS.has(level.id) ? ghostFrom(level, r.snapshot()) : { ghost: [], left: 0 };
+  return { tiles, crashAt, clears, ...ghost };
+}
+
+/** The shortest way on from `w` to the clear, as the tiles LoopBot would stand on (its own tile first). */
+function ghostFrom(level: LevelFile, w: World): { ghost: { x: number; y: number }[]; left: number } {
+  const rest = shortestActionPath(level, 20_000, w);
+  if (!rest || rest.length === 0) return { ghost: [], left: 0 };
+  const g = cloneWorld(w);
+  const ghost = [{ x: g.bot.x, y: g.bot.y }];
+  for (const a of rest) {
+    if (!applyAction(g, a).ok) break;
+    const last = ghost[ghost.length - 1];
+    if (g.bot.x !== last.x || g.bot.y !== last.y) ghost.push({ x: g.bot.x, y: g.bot.y });
+  }
+  return { ghost, left: rest.length };
 }
 
 /** Failed runs in one visit before the floor offers to show the next step. */
