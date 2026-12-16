@@ -2,7 +2,9 @@
 //
 // What is sent: which floor, how many runs and hints, crash or clear, stars, seconds on the floor,
 // the app version and platform, and a random install id made on this device (no name, email,
-// account, advertising id or device id). Players can turn it off in Settings; turning it off
+// account, advertising id or device id). Feedback notes and error reports also carry the phone's
+// system version, model, web view version and screen size (src/deviceInfo.ts), so a "phone
+// trouble" report says which phone. Players can turn it off in Settings; turning it off
 // also forgets the random id and drops anything not yet sent.
 //
 // Where it goes: a Google Apps Script web app that appends rows to Kevin's Google Sheet
@@ -12,6 +14,7 @@
 import { Capacitor } from '@capacitor/core';
 import { version } from '../package.json';
 import { DEMO } from './demo';
+import { deviceSummary } from './deviceInfo';
 
 const URL_ = (import.meta.env.VITE_TELEMETRY_URL as string | undefined)?.trim() || '';
 /** True when this build has somewhere to send stats and feedback. */
@@ -176,7 +179,9 @@ export function reportError(message: string, where: string) {
   const key = `${message}|${where}`;
   if (sentErrors.has(key)) return;
   sentErrors.add(key);
-  post({ kind: 'error', id: installId(), version, platform: platform(), message: message.slice(0, 300), where: where.slice(0, 200) }).catch(() => {});
+  void deviceSummary()
+    .then((device) => post({ kind: 'error', id: installId(), version, platform: platform(), message: message.slice(0, 300), where: where.slice(0, 200), ...device }))
+    .catch(() => {});
 }
 
 /** The first frame of a stack, with the long app URL trimmed to the file name. */
@@ -201,12 +206,19 @@ export interface FeedbackContext {
   floorTitle?: string;
 }
 
-/** Sends a feedback message. Feedback is sent even with stats off: the player chose to send it. */
+/**
+ * Sends a feedback message. Feedback is sent even with stats off: the player chose to send it.
+ * The random install id goes along only while stats are on, so the note can be matched to that
+ * player's floors in the Events tab; with stats off the note stays unlinked.
+ */
 export async function sendFeedback(message: string, mood: string, ctx: FeedbackContext): Promise<boolean> {
   if (!TELEMETRY_AVAILABLE) return false;
   try {
+    const device = await deviceSummary();
     await post({
       kind: 'feedback',
+      id: statsOn() ? installId() : '',
+      ...device,
       version,
       platform: platform(),
       mood,

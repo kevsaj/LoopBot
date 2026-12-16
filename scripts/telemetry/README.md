@@ -47,15 +47,21 @@ stays the same.
 - **Events**: raw rows (session, floor_start, run, hint, floor_clear, floor_leave, under_par,
   share). `replay_saved`, `link_opened`, `cozy_on` and `first_launch_skip` are accepted already for
   features still to come.
-- **Feedback**: every message, with mood (stuck / bug / idea / love it), floor and app version.
-  You also get each one by email at kisstudios98@gmail.com.
+- **Feedback**: every message, with mood (stuck / bug / idea / love it), floor and app version,
+  then (from game builds after 1.1.1) the player's install id, so you can find their floors in
+  Events (blank if they turned stats off), and the phone: os, device model, web view version and
+  screen size. You also get each one by email at kisstudios98@gmail.com.
+- **Errors**: uncaught script errors from players' phones, with the same phone columns on the end.
+  Older tabs get the new headings added to row 1 by the first row that needs them.
 
 ## What is collected (keep the privacy policy in step)
 
 A random install id made on the device, app version, platform (android/web), and per floor:
 starts, run results (cleared / crashed / ended short, command and step counts), hints revealed,
 stars, seconds on the floor, and when something was shared (what kind: daily, floor or player-made
-floor, never the text or picture). Feedback messages carry mood, floor, version and platform.
+floor, never the text or picture). Feedback messages carry mood, floor, version and platform, the install id while stats are on, and
+the phone's system version, model, web view version and screen size; error reports carry the same
+phone details. The phone's own name (which can include the owner's name) is never read.
 No name, email, account, advertising id, device id or location. Players can turn stats off in
 Settings; that also deletes the install id and anything not yet sent. Google receives requests to
 the script (and with them the device's IP address) as the hosting provider; the script does not

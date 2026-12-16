@@ -4,8 +4,10 @@
  *
  * The game POSTs JSON as text/plain:
  *   { kind: 'events', id, version, platform, events: [{ type, floor, t, ... }] }
- *   { kind: 'feedback', version, platform, mood, floor, floorTitle, message }
- *   { kind: 'error', id, version, platform, message, where }
+ *   { kind: 'feedback', id, version, platform, mood, floor, floorTitle, message, os, device, webview, screen }
+ *   { kind: 'error', id, version, platform, message, where, os, device, webview, screen }
+ * (id on feedback is empty when the player turned stats off; os/device/webview/screen come from
+ * game builds made after 1.1.1, so older rows leave those columns blank.)
  * Events go to the "Events" tab, feedback to "Feedback" (and an email to FEEDBACK_EMAIL),
  * uncaught script errors from players' phones to "Errors".
  * "Floors" is a summary tab built by setup(): who tried each floor, who cleared it, who got stuck.
@@ -16,8 +18,9 @@
 
 var FEEDBACK_EMAIL = 'kisstudios98@gmail.com';
 var EVENT_COLS = ['received', 'install', 'version', 'platform', 'clientTime', 'type', 'floor', 'result', 'stars', 'runs', 'hints', 'seconds', 'commands', 'steps', 'run', 'tier', 'free', 'cleared'];
-var FEEDBACK_COLS = ['received', 'version', 'platform', 'mood', 'floor', 'floorTitle', 'message'];
-var ERROR_COLS = ['received', 'install', 'version', 'platform', 'message', 'where'];
+// New columns only ever go on the end, so rows saved before them still line up.
+var FEEDBACK_COLS = ['received', 'version', 'platform', 'mood', 'floor', 'floorTitle', 'message', 'install', 'os', 'device', 'webview', 'screen'];
+var ERROR_COLS = ['received', 'install', 'version', 'platform', 'message', 'where', 'os', 'device', 'webview', 'screen'];
 // replay_saved, link_opened, cozy_on and first_launch_skip are for features still to come: accepted
 // now so a later game build can send them without redeploying this script.
 var TYPES = { session: 1, floor_start: 1, run: 1, hint: 1, floor_clear: 1, floor_leave: 1, under_par: 1, share: 1, replay_saved: 1, link_opened: 1, cozy_on: 1, first_launch_skip: 1 };
@@ -62,8 +65,16 @@ function sheet_(name, cols) {
     sh = ss.insertSheet(name);
     sh.appendRow(cols);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < cols.length) {
+    // A tab made by an older script: add the newer headings on the end of row 1.
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]);
   }
   return sh;
+}
+
+/** The phone details a game build sends with feedback and errors (blank from older builds). */
+function deviceCols_(body) {
+  return [clean_(body.os, 40), clean_(body.device, 40), clean_(body.webview, 40), clean_(body.screen, 24)];
 }
 
 function saveEvents_(body) {
@@ -101,13 +112,13 @@ function saveEvents_(body) {
 function saveFeedback_(body) {
   var message = clean_(body.message, 2000);
   if (!message) return;
-  var row = [new Date(), clean_(body.version, 16), clean_(body.platform, 16), clean_(body.mood, 16), clean_(body.floor, 32), clean_(body.floorTitle, 64), message];
+  var row = [new Date(), clean_(body.version, 16), clean_(body.platform, 16), clean_(body.mood, 16), clean_(body.floor, 32), clean_(body.floorTitle, 64), message, clean_(body.id)].concat(deviceCols_(body));
   sheet_('Feedback', FEEDBACK_COLS).appendRow(row);
   try {
     MailApp.sendEmail(
       FEEDBACK_EMAIL,
       'LoopBot feedback: ' + row[3] + (row[4] ? ' on ' + row[5] + ' (' + row[4] + ')' : ''),
-      message + '\n\n---\nVersion ' + row[1] + ' (' + row[2] + ')\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+      message + '\n\n---\nVersion ' + row[1] + ' (' + row[2] + ')' + (row[8] ? '\n' + [row[8], row[9], row[11]].filter(String).join(', ') : '') + (row[7] ? '\nInstall ' + row[7] : '') + '\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
     );
   } catch (err) {
     // Out of daily email quota: it is still in the sheet.
@@ -117,13 +128,14 @@ function saveFeedback_(body) {
 function saveError_(body) {
   var message = clean_(body.message, 300);
   if (!message) return;
-  sheet_('Errors', ERROR_COLS).appendRow([new Date(), clean_(body.id), clean_(body.version, 16), clean_(body.platform, 16), message, clean_(body.where, 200)]);
+  sheet_('Errors', ERROR_COLS).appendRow([new Date(), clean_(body.id), clean_(body.version, 16), clean_(body.platform, 16), message, clean_(body.where, 200)].concat(deviceCols_(body)));
 }
 
 /** Run once from the editor: makes the Events, Feedback, Floors and Funnel tabs, and the daily Funnel timer. */
 function setup() {
   sheet_('Events', EVENT_COLS);
   sheet_('Feedback', FEEDBACK_COLS);
+  sheet_('Errors', ERROR_COLS);
   setupFloors_();
   refreshFunnel();
   // One timer a day keeps the Funnel tab fresh. Old timers for it are removed first, so running
