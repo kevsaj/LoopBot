@@ -21,7 +21,7 @@ import { shareImage } from '../share';
 import { canvasToBlob, drawShareCard } from '../shareImage';
 import { towerOf } from '../levels/towers';
 import { LEVELS } from '../levels';
-import { STEP_HELP_AFTER, introPalette, isGuideFloor, isIntroFloor, newCommands, nextStep, pathPreview } from './firstFloors';
+import { IDLE_HELP_MS, STEP_HELP_AFTER, introPalette, isGuideFloor, isIntroFloor, newCommands, nextStep, pathPreview } from './firstFloors';
 import type { BoardUpdate } from '../board/BoardScene';
 import { BackButton, Icon } from '../ui/Icon';
 import { fx } from '../audio/feedback';
@@ -257,6 +257,14 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   const [hasRun, setHasRun] = useState(false);
   /** Failed runs this visit: after STEP_HELP_AFTER the first floors offer "Show me the next step". */
   const [missed, setMissed] = useState(0);
+  /** Floors 1 to 5: no Run yet after IDLE_HELP_MS, or a hint opened, so offer the next step too. */
+  const [idleHelp, setIdleHelp] = useState(false);
+  const idleArmed = !hasRun && !idleHelp && !custom && !daily && !overflow && isIntroFloor(level.id) && !((progress.stars[level.id] ?? 0) > 0);
+  useEffect(() => {
+    if (!idleArmed) return;
+    const id = window.setTimeout(() => setIdleHelp(true), IDLE_HELP_MS);
+    return () => window.clearTimeout(id);
+  }, [idleArmed, level.id]);
   // The results card waits for the light-up wave; a reset or a new run cancels it.
   const resultsTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(resultsTimer.current), []);
@@ -673,14 +681,15 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   );
   // Floors 1 to 5: after two misses, offer to add the next right command (src/editor/firstFloors.ts).
   const helpStep = useMemo(
-    () => (!custom && !daily && !overflow && !playing && missed >= STEP_HELP_AFTER && isIntroFloor(level.id) ? nextStep(level, program) : null),
-    [custom, daily, overflow, playing, missed, level, program],
+    () => (!custom && !daily && !overflow && !playing && (missed >= STEP_HELP_AFTER || (idleHelp && !hasRun)) && isIntroFloor(level.id) ? nextStep(level, program) : null),
+    [custom, daily, overflow, playing, missed, idleHelp, hasRun, level, program],
   );
   const applyHelpStep = () => {
     if (!helpStep) return;
     fx.snap();
     editor.setProgram(helpStep.program);
     setMissed(0);
+    setIdleHelp(false); // offered again after another quiet spell if there's still no Run
     const meta = COMMAND_META[helpStep.added];
     setTerminal(t('> added the next step: {command}. Press Run.', { command: `${meta.glyph} ${t(meta.label)}` }));
     track({ type: 'hint', floor: level.id, tier: 0, free: true });
@@ -992,6 +1001,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           onClose={() => setSheet(null)}
           onReveal={(tier, free) => {
             visit.current.hints += 1;
+            if (isIntroFloor(level.id)) setIdleHelp(true);
             track({ type: 'hint', floor: level.id, tier, free });
           }}
           onFeedback={() => setSheet('feedback')}

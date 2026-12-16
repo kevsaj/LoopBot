@@ -123,6 +123,13 @@ function ghostFrom(level: LevelFile, w: World): { ghost: { x: number; y: number 
 /** Failed runs in one visit before the floor offers to show the next step. */
 export const STEP_HELP_AFTER = 2;
 
+/**
+ * Floors 1 to 5 before the first Run: offer the next step after this long without one, or as soon
+ * as a hint is opened. 1.1.1 stats: of six players who reached Floor 2, three left without ever
+ * pressing Run, one after six minutes and three hints, so "after two misses" never came.
+ */
+export const IDLE_HELP_MS = 25_000;
+
 export interface NextStep {
   /** The program with the player's working start kept, anything after it dropped, and one right command added. */
   program: Program;
