@@ -1757,19 +1757,62 @@ select:focus-visible {
   }
 }
 /* The tower pull-back: between the closed doors after a clear, a slice of the tower with the floor
-   just cleared lighting up and LoopBot's car rising to the next one. Never shown with reduce motion
-   (the ride itself is skipped then). */
+   just cleared lighting up with its stars, a little LoopBot riding its car to the next floor, an
+   elevator display ticking over, and a band sign when the ride enters a new band. A tap skips it.
+   Never shown with reduce motion (the ride itself is skipped then). Timings: --climb-t is when
+   the car sets off; .fast (seen it a few times) and .new-band (longer moment) change it. */
 .elevator .climb {
+  --climb-t: 0.45s;
+  --climb-ride: 0.6s;
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  pointer-events: auto;
   animation: climb-in 0.18s ease-out both;
 }
+.elevator .climb.fast {
+  --climb-t: 0.2s;
+  --climb-ride: 0.45s;
+}
+.elevator .climb.new-band {
+  --climb-t: 0.5s;
+  --climb-ride: 0.7s;
+}
+/* The display over the doors: the floor number rolls from this floor to the next as the car arrives. */
+.climb-display {
+  min-width: 64px;
+  height: 36px;
+  padding: 0 var(--sp-3);
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: #0e1020;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 18px rgba(255, 180, 60, 0.15);
+  display: flex;
+  justify-content: center;
+}
+.climb-digits {
+  display: flex;
+  flex-direction: column;
+  animation: climb-roll 0.3s calc(var(--climb-t) + var(--climb-ride) - 0.15s) cubic-bezier(0.5, 0, 0.3, 1.3) both;
+}
+.climb-digits span {
+  height: 36px;
+  line-height: 36px;
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffb43c;
+  text-shadow: 0 0 8px rgba(255, 180, 60, 0.7);
+}
 .climb-shaft {
-  --row: 34px;
+  --row: 38px;
   position: relative;
-  width: 132px;
+  width: 220px;
+  max-width: calc(100vw - 48px);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1785,12 +1828,16 @@ select:focus-visible {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
-  padding-left: 10px;
+  gap: var(--sp-2);
+  padding: 0 44px 0 10px;
+  min-width: 0;
 }
 .climb-floor.done {
   background: #34405e;
 }
 .climb-num {
+  flex: none;
+  min-width: 1.6em;
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--quiet);
@@ -1799,33 +1846,93 @@ select:focus-visible {
 .climb-floor.lit {
   animation: climb-lit 0.5s 0.1s ease-out both;
 }
-.climb-floor.lit .climb-num::after {
-  content: ' ★';
-  color: #ffd24a;
-}
 .climb-floor.lit .climb-num,
 .climb-floor.next .climb-num {
   color: var(--ink);
 }
+.climb-stars {
+  display: flex;
+  gap: 2px;
+  font-size: var(--fs-md);
+  line-height: 1;
+}
+.climb-stars i {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.28);
+}
+.climb-stars i.on {
+  color: #ffd24a;
+  text-shadow: 0 0 6px rgba(255, 210, 74, 0.8);
+  animation: climb-star 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* Under par: a gold glint runs across the cleared floor. */
+.climb-floor.under {
+  position: relative;
+  overflow: hidden;
+}
+.climb-floor.under::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 246, 200, 0.75) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: climb-glint 0.6s 0.45s ease-in-out both;
+}
+.climb-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0.85;
+}
 .climb-floor.next {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-/* LoopBot's car: starts at the cleared floor and rises to the next one. */
+.climb.new-band .climb-floor.next {
+  box-shadow: inset 0 0 0 2px var(--warn), 0 0 14px rgba(242, 193, 78, 0.45);
+}
+/* LoopBot's car: starts at the cleared floor, rises to the next one, and LoopBot hops on arrival. */
 .climb-car {
   position: absolute;
-  right: 18px;
-  top: calc(10px + (var(--row) + 6px) * var(--climb-from) + var(--row) / 2 - 9px);
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  background: #ffd24a;
-  box-shadow: 0 0 0 3px rgba(255, 210, 74, 0.25), 0 0 14px rgba(255, 210, 74, 0.6);
-  animation: climb-car 0.55s 0.35s cubic-bezier(0.5, 0, 0.3, 1) both;
+  right: 16px;
+  top: calc(10px + (var(--row) + 6px) * var(--climb-from) + var(--row) / 2 - 17px);
+  width: 30px;
+  height: 34px;
+  display: grid;
+  place-items: end center;
+  border-radius: 8px 8px 6px 6px;
+  background: rgba(255, 210, 74, 0.22);
+  box-shadow: inset 0 0 0 2px #ffd24a, 0 0 14px rgba(255, 210, 74, 0.5);
+  animation: climb-car var(--climb-ride) var(--climb-t) cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.climb-car .mini-bot {
+  margin: 0 0 3px;
+  animation: climb-hop 0.36s calc(var(--climb-t) + var(--climb-ride)) ease-out both;
+}
+.climb-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  text-align: center;
+  color: var(--ink);
+  animation: climb-band 0.4s calc(var(--climb-t) + var(--climb-ride) - 0.1s) cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.climb-band b {
+  font-size: var(--fs-xl);
+}
+.climb-band-note {
+  font-size: var(--fs-sm);
+  color: var(--warn);
+  font-weight: 700;
 }
 @keyframes climb-in {
   from {
     opacity: 0;
-    transform: scale(1.15);
+    transform: scale(1.12);
   }
 }
 @keyframes climb-lit {
@@ -1839,9 +1946,35 @@ select:focus-visible {
     background: #8a6a1e;
   }
 }
+@keyframes climb-star {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes climb-glint {
+  to {
+    transform: translateX(100%);
+  }
+}
 @keyframes climb-car {
   to {
     transform: translateY(calc((var(--row) + 6px) * (var(--climb-to) - var(--climb-from))));
+  }
+}
+@keyframes climb-hop {
+  40% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes climb-roll {
+  to {
+    transform: translateY(-36px);
+  }
+}
+@keyframes climb-band {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
   }
 }
 :root.colourful .climb-floor.lit {

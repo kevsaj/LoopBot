@@ -69,7 +69,7 @@ interface Props {
 const SEEN_KEY = 'loopbot.seenUnlocked';
 
 /** Display names for the bands of each tower (doc: Bands table). */
-const BAND_NAMES: Record<string, string> = {
+export const BAND_NAMES: Record<string, string> = {
   lobby: msg('The Lobby'),
   maintenance: msg('Maintenance'),
   workshop: msg('Workshop'),
@@ -118,7 +118,7 @@ const BAND_NAMES: Record<string, string> = {
 };
 
 /** What each of Tower 1's bands teaches, shown on the next band's sign so there's always something to climb toward. */
-const BAND_NEW: Record<string, string> = {
+export const BAND_NEW: Record<string, string> = {
   maintenance: msg('New: loops'),
   workshop: msg('New: functions'),
   control: msg('New: if and while'),
