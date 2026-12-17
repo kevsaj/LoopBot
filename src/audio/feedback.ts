@@ -358,6 +358,16 @@ export const fx = {
     tone(1319, 0.5, { type: 'sine', gain: 0.07 });
     tone(1047, 0.7, { type: 'sine', gain: 0.06, delay: 0.18 });
   },
+  /**
+   * The next-floor ride (tower pull-back): a soft rising whoosh and a gliding note while LoopBot's
+   * car climbs, from `hz` up a fifth, ending as the car arrives (the ding follows when the doors
+   * open). `delayS` and `durS` match the car's CSS timing (--climb-t and --climb-ride in styles.css).
+   */
+  rise(hz: number, delayS: number, durS: number) {
+    noise(durS + 0.1, 0.03, 900, delayS);
+    tone(hz, durS + 0.05, { type: 'sine', gain: 0.05, slideTo: hz * 1.5, delay: delayS });
+    tone(hz * 2, durS, { type: 'sine', gain: 0.015, slideTo: hz * 3, delay: delayS + 0.03 });
+  },
   /** A floor unlocking on the tower map. */
   unlock() {
     tone(500, 0.06, { type: 'square', gain: 0.04 });

@@ -8,7 +8,7 @@ import { SettingsSheet } from './SettingsSheet';
 import { isUnlocked, loadProgress, saveProgress } from './progress';
 import type { Progress } from './progress';
 import { fx } from './audio/feedback';
-import { initMusic, setMusicTheme, themeForFloor, themeForOverflow } from './audio/music';
+import { initMusic, noteHz, setMusicTheme, stepNote, themeForFloor, themeForOverflow } from './audio/music';
 import { useRewards } from './rewards/useRewards';
 import { Locker } from './rewards/Locker';
 import { Toasts } from './rewards/Toasts';
@@ -181,6 +181,9 @@ export default function App() {
       if (!up) return open();
       setClimb(up);
       fx.unlock();
+      // The car's timing, as in styles.css (.climb, .climb.fast, .climb.new-band): set off, then ride.
+      const [setOff, rideS] = up.band ? [0.5, 0.7] : up.ms < 1000 ? [0.2, 0.45] : [0.45, 0.6];
+      fx.rise(noteHz(stepNote(0)), setOff, rideS);
       openNow.current = open;
       doorTimer.current = window.setTimeout(open, up.ms);
     }, 380);
