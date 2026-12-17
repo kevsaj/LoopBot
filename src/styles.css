@@ -1756,6 +1756,108 @@ select:focus-visible {
     transform: none;
   }
 }
+/* The tower pull-back: between the closed doors after a clear, a slice of the tower with the floor
+   just cleared lighting up and LoopBot's car rising to the next one. Never shown with reduce motion
+   (the ride itself is skipped then). */
+.elevator .climb {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: climb-in 0.18s ease-out both;
+}
+.climb-shaft {
+  --row: 34px;
+  position: relative;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: rgba(15, 17, 30, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.climb-floor {
+  height: var(--row);
+  border-radius: var(--r-sm);
+  background: #2b2f48;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+.climb-floor.done {
+  background: #34405e;
+}
+.climb-num {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.climb-floor.lit {
+  animation: climb-lit 0.5s 0.1s ease-out both;
+}
+.climb-floor.lit .climb-num::after {
+  content: ' ★';
+  color: #ffd24a;
+}
+.climb-floor.lit .climb-num,
+.climb-floor.next .climb-num {
+  color: var(--ink);
+}
+.climb-floor.next {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* LoopBot's car: starts at the cleared floor and rises to the next one. */
+.climb-car {
+  position: absolute;
+  right: 18px;
+  top: calc(10px + (var(--row) + 6px) * var(--climb-from) + var(--row) / 2 - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: #ffd24a;
+  box-shadow: 0 0 0 3px rgba(255, 210, 74, 0.25), 0 0 14px rgba(255, 210, 74, 0.6);
+  animation: climb-car 0.55s 0.35s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes climb-in {
+  from {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes climb-lit {
+  from {
+    background: #2b2f48;
+  }
+  40% {
+    background: #fff3c4;
+  }
+  to {
+    background: #8a6a1e;
+  }
+}
+@keyframes climb-car {
+  to {
+    transform: translateY(calc((var(--row) + 6px) * (var(--climb-to) - var(--climb-from))));
+  }
+}
+:root.colourful .climb-floor.lit {
+  animation-name: climb-lit-candy;
+}
+@keyframes climb-lit-candy {
+  from {
+    background: #4a2a6e;
+  }
+  40% {
+    background: #fff3fb;
+  }
+  to {
+    background: #ff3d86;
+  }
+}
 .tower-floor.boss .tf-title::after {
   content: ' · boss';
   color: var(--bad);

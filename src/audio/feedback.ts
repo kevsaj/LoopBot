@@ -286,10 +286,19 @@ export const fx = {
   /**
    * One step of a run. `landMs` is when LoopBot touches down after a move (src/fx/feel.ts): a walk
    * gets a soft footfall there and a jump a thump and a light buzz, so the sound follows the board.
+   * `hz` is the step's note in the run's melody (stepNote in src/audio/music.ts): steps climb a
+   * scale in the floor's key, so a clean run plays a little tune. Turns sing it softer. Without
+   * `hz` each action has its own fixed tone, as before.
    */
-  step(action: string, landMs = 0) {
-    const f = { forward: 440, jump: 620, turn_left: 360, turn_right: 380, pick_up: 520, drop: 300, activate: 700, wait: 330, tally_up: 880, tally_down: 660 }[action] ?? 440;
-    tone(f, 0.07, { type: 'triangle', gain: 0.08 });
+  step(action: string, landMs = 0, hz?: number) {
+    if (hz) {
+      const onSpot = action === 'turn_left' || action === 'turn_right' || action === 'wait';
+      tone(hz, 0.11, { type: onSpot ? 'sine' : 'triangle', gain: onSpot ? 0.06 : 0.085 });
+      tone(hz * 2, 0.08, { type: 'sine', gain: 0.018, delay: 0.01 });
+    } else {
+      const f = { forward: 440, jump: 620, turn_left: 360, turn_right: 380, pick_up: 520, drop: 300, activate: 700, wait: 330, tally_up: 880, tally_down: 660 }[action] ?? 440;
+      tone(f, 0.07, { type: 'triangle', gain: 0.08 });
+    }
     if (landMs <= 0) return;
     const at = landMs / 1000;
     if (action === 'jump') {
@@ -304,12 +313,27 @@ export const fx = {
     tone(420, 0.09, { type: 'triangle', slideTo: 840, gain: 0.07 });
     buzz('medium');
   },
-  /** A bump or an error. `delayMs` lines it up with LoopBot hitting the wall on the board. */
+  /**
+   * A bump or an error. `delayMs` lines it up with LoopBot hitting the wall on the board.
+   * A cartoon "boink" rather than a buzzer: failing should feel funny, not like a telling-off.
+   * LoopBot's "uh-oh" and its dizzy face carry the meaning.
+   */
   crash(delayMs = 0) {
     const at = delayMs / 1000;
-    noise(0.08, 0.09, 600, at);
-    tone(180, 0.3, { type: 'sawtooth', slideTo: 60, gain: 0.12, delay: at });
-    buzz('error', delayMs);
+    noise(0.05, 0.05, 900, at);
+    tone(520, 0.16, { type: 'sine', gain: 0.11, slideTo: 210, delay: at });
+    tone(300, 0.12, { type: 'triangle', gain: 0.05, slideTo: 380, delay: at + 0.1 });
+    buzz('medium', delayMs);
+  },
+  /**
+   * The perfect-run beat (a clear at par or under): a held, shimmering chord as the floor freezes and
+   * lights up. `delayMs` waits for LoopBot to land.
+   */
+  perfect(delayMs = 0) {
+    const at = delayMs / 1000;
+    noise(0.3, 0.025, 6000, at);
+    [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.9 - i * 0.12, { type: 'sine', gain: 0.045, delay: at + i * 0.045 }));
+    tone(523, 1.1, { type: 'triangle', gain: 0.04, delay: at });
   },
   /** A star landing on the results card; each one rings a step higher. */
   star(n: number) {
@@ -345,8 +369,10 @@ export const fx = {
    * LoopBot's voice: short synthesised chirps, so it reacts like a character.
    * ready: two rising blips as a run starts. uhoh: a falling two-note "uh-oh".
    * yay: a quick happy trill. poke: a random little "bip-boop" when you tap LoopBot.
+   * hmm: a puzzled "hm-mm?" that rises at the end, for a run that stopped short (LoopBot shrugs).
+   * proud: a little "ta-daa!" for a clear under par (LoopBot puffs up).
    */
-  voice(kind: 'ready' | 'uhoh' | 'yay' | 'poke', delay = 0) {
+  voice(kind: 'ready' | 'uhoh' | 'yay' | 'poke' | 'hmm' | 'proud', delay = 0) {
     const v = (f: number, d: number, at: number, slideTo?: number) => tone(f, d, { type: 'sine', gain: 0.07, delay: delay + at, slideTo });
     if (kind === 'ready') {
       v(900, 0.05, 0);
@@ -356,6 +382,12 @@ export const fx = {
       v(520, 0.2, 0.15, 330);
     } else if (kind === 'yay') {
       [1050, 1320, 1180, 1570].forEach((f, i) => v(f, 0.06, i * 0.055));
+    } else if (kind === 'hmm') {
+      v(620, 0.12, 0, 580);
+      v(560, 0.18, 0.16, 860);
+    } else if (kind === 'proud') {
+      v(880, 0.07, 0);
+      v(1175, 0.24, 0.1, 1320);
     } else {
       const n = 2 + Math.floor(Math.random() * 2);
       for (let i = 0; i < n; i++) {

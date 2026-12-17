@@ -1,4 +1,4 @@
-// "Colourful mode" (Settings > General, off by default, free for everyone): swaps the whole game to a
+// "Colourful mode" (Settings > Look & reading, free for everyone): swaps the whole game to a
 // bright, saturated candy-shop look. The UI turns grape and bubblegum, block colours get punchier, and
 // every board gets a sugary sky, two-tone pastel floor tiles and jelly-coloured walls topped with icing.
 //
@@ -19,6 +19,22 @@ export function colourfulOn(): boolean {
     return localStorage.getItem(KEY) === '1';
   } catch {
     return false;
+  }
+}
+
+/**
+ * Since 1.1.2 Colourful mode is the default look for NEW installs. Players who already had the game
+ * keep the look they were playing with: if they never touched the switch, it's written down as off,
+ * so an update never repaints the game under them. Runs once at start, after saves are restored
+ * (src/main.tsx), so a phone whose web storage was wiped still counts as an existing player.
+ */
+export function settleColourfulDefault() {
+  try {
+    if (localStorage.getItem(KEY) !== null) return;
+    const existing = localStorage.getItem('loopbot.progress') !== null;
+    localStorage.setItem(KEY, existing ? '0' : '1');
+  } catch {
+    /* ignore: storage unavailable, so the game stays in the classic look */
   }
 }
 

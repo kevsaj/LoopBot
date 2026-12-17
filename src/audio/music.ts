@@ -955,3 +955,28 @@ export function initMusic() {
     fadeMaster(VOLUME);
   });
 }
+
+/**
+ * The run's melody (appeal plan, juice): each step of a run plays the next note of a little tune in
+ * the key of the floor's music, so a clean solution sounds like a phrase instead of a row of beeps.
+ * It climbs a five-note scale over about an octave and a half, then comes back down and climbs
+ * again, so long runs never run off the top. Works with the music off too (the floor still picks a
+ * theme). Returns a MIDI note for step `i` (0 = the run's first step).
+ */
+export function stepNote(i: number, theme: Theme = wanted): number {
+  const r = RECIPES[theme] ?? RECIPES.title;
+  // Five notes of the theme's mode: the 1st, 2nd, 3rd, 5th and 6th degrees (a pentatonic mode stays as it is).
+  const five = r.mode.length === 5 ? r.mode : [0, 1, 2, 4, 5].map((d) => r.mode[d]);
+  const ladder: number[] = [];
+  for (let k = 0; k < 8; k++) ladder.push(12 * Math.floor(k / 5) + five[k % 5]);
+  // Up the ladder, then back down without repeating the top or the bottom: 0..7, 6..1, 0..7, ...
+  const period = 2 * (ladder.length - 1);
+  const p = ((i % period) + period) % period;
+  const rung = p < ladder.length ? p : period - p;
+  return r.root + 24 + ladder[rung];
+}
+
+/** Hertz of a MIDI note. */
+export function noteHz(midi: number): number {
+  return freq(midi);
+}

@@ -738,6 +738,12 @@ export interface BoardUpdate {
   cleared?: boolean;
   /** Stars earned when the floor is cleared: LoopBot celebrates more for more stars. */
   stars?: number;
+  /** The program ran out before the exit: LoopBot shrugs. */
+  ended?: boolean;
+  /** A clear at par (3 stars): the perfect-run beat (a short slow-mo and zoom as the floor lights up). */
+  perfect?: boolean;
+  /** A clear under par: LoopBot strikes a proud pose after its dance. */
+  underPar?: boolean;
   /** Milliseconds per step at the current speed. */
   stepMs: number;
   /** Twin Spires: which bot crashed, when the run crashed (LoopBot unless it says Echo). */
@@ -771,7 +777,7 @@ function staticKey(w: World): string {
 }
 
 /** How LoopBot's eye looks right now. */
-type Mood = 'idle' | 'happy' | 'crash' | 'nervous';
+type Mood = 'idle' | 'happy' | 'crash' | 'nervous' | 'shrug';
 
 const FACINGS: Facing[] = ['north', 'east', 'south', 'west'];
 
@@ -791,6 +797,10 @@ export class BoardScene extends Phaser.Scene {
   /** The antenna pivots at its base, so it can wobble and lag behind moves. */
   private antenna!: Phaser.GameObjects.Container;
   private antennaG!: Phaser.GameObjects.Graphics;
+  /** Little extras around LoopBot's head: the shrug's "?", the dizzy stars, the proud sparkle. */
+  private botProps!: Phaser.GameObjects.Container;
+  /** The perfect-run beat's camera zoom, stopped whenever the board refits. */
+  private beat: Phaser.Tweens.Tween | null = null;
   private mood: Mood = 'idle';
   /** 0 = eye open, 1 = shut. */
   private blink = 0;
@@ -835,7 +845,8 @@ export class BoardScene extends Phaser.Scene {
     this.antennaG = this.add.graphics();
     this.antenna = this.add.container(0, -36, [this.antennaG]);
     this.botInner = this.add.container(0, 0, [this.botBody, this.botEye, this.antenna]);
-    this.botPose = this.add.container(0, 0, [this.botInner]);
+    this.botProps = this.add.container(0, 0);
+    this.botPose = this.add.container(0, 0, [this.botInner, this.botProps]);
     this.bot = this.add.container(0, 0, [this.botShadow, this.botArrow, this.botPose]);
     // idle bob: LoopBot hovers gently, like a toy
     this.bob(this.botInner, 0);
@@ -994,6 +1005,7 @@ export class BoardScene extends Phaser.Scene {
 
   private fit() {
     if (!this.world) return;
+    this.endBeat();
     const w = this.world;
     const cam = this.cameras.main;
     // The board's real isometric outline: a w x h diamond is (w + h) / 2 tiles across and down,
@@ -1130,7 +1142,7 @@ export class BoardScene extends Phaser.Scene {
       true,
     );
     this.layer.add(g);
-    const q = this.add.text(sx, sy - 1, '?', { fontFamily: 'system-ui, sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffc94d' }).setOrigin(0.5).setResolution(this.pxRatio);
+    const q = this.add.text(sx, sy - 1, '?', { fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold', color: '#ffc94d' }).setOrigin(0.5).setResolution(this.pxRatio);
     q.setDepth(depth);
     this.layer.add(q);
   }
@@ -1627,6 +1639,10 @@ export class BoardScene extends Phaser.Scene {
       g.lineTo(ex, ey - 1.8);
       g.lineTo(ex + 3.6, ey + 1.5);
       g.strokePath();
+    } else if (this.mood === 'shrug') {
+      // a flat "meh" eye, one end a little lower: puzzled, not upset
+      g.lineStyle(2, color, alpha);
+      g.lineBetween(ex - 3.2, ey - 0.4, ex + 3.2, ey + 0.8);
     } else if (this.mood === 'crash') {
       g.lineStyle(1.8, color, alpha);
       g.lineBetween(ex - 2.6, ey - 2.2, ex + 2.6, ey + 2.2);
@@ -1880,6 +1896,8 @@ export class BoardScene extends Phaser.Scene {
     const bump = u.crashed ? bumpMs(u.stepMs, moved || fresh ? undefined : u.action, this.reduced) : 0;
     const hurt = !!u.crashed && bump === 0;
     this.mood = hurt ? 'crash' : u.cleared ? 'happy' : this.atLedge(w) && !u.crashed ? 'nervous' : 'idle';
+    this.clearProps();
+    this.tweens.timeScale = 1;
     this.tweens.killTweensOf(this.botPose);
     this.botPose.setPosition(0, 0).setAngle(0).setScale(1);
     this.tweens.killTweensOf(this.botShadow);
@@ -1948,6 +1966,19 @@ export class BoardScene extends Phaser.Scene {
         },
       });
     }
+    // At a ledge LoopBot teeters for a moment, peering over the edge.
+    if (this.mood === 'nervous' && lively && !u.crashed && prev && !fresh) {
+      const lean = this.screenFacing(w.bot.facing).fx >= 0 ? 1 : -1;
+      this.tweens.chain({
+        targets: this.botPose,
+        tweens: [
+          { angle: 7 * lean, duration: 110, delay: dur + 40, ease: 'Sine.easeOut' },
+          { angle: -3 * lean, duration: 120, ease: 'Sine.easeInOut' },
+          { angle: 4 * lean, duration: 110, ease: 'Sine.easeInOut' },
+          { angle: 0, duration: 140, ease: 'Sine.easeIn' },
+        ],
+      });
+    }
     // Bot is drawn over the tile it is on and the one it came from.
     this.bot.setDepth(Math.max(to.depth, prev ? this.botPos(prev).depth : 0));
     this.layer.sort('depth');
@@ -2002,6 +2033,8 @@ export class BoardScene extends Phaser.Scene {
         });
         this.time.delayedCall(after + 120, () => this.wiggleAntenna(24));
       }
+      // little stars circle LoopBot's head: a bump is funny, not a telling-off
+      this.time.delayedCall(Math.max(bump + 200, bump > 0 ? 0 : dur), () => this.world === w && this.dizzy());
     } else if (u.cleared) {
       const n = u.stars ?? 1;
       this.tweens.add({ targets: this.bot, scale: 1.18, yoyo: true, duration: 180, delay: dur, ease: 'Back.easeOut' });
@@ -2009,10 +2042,169 @@ export class BoardScene extends Phaser.Scene {
       if (n >= 2) this.time.delayedCall(dur + 200, () => this.hop(n >= 3 ? 14 : 10, n >= 3 ? 2 : 1));
       if (n >= 3) this.twirl(w, dur + 260);
       this.time.delayedCall(dur + 200, () => this.wiggleAntenna(22));
+      // the victory dance: a happy sway side to side, more of it for more stars
+      this.dance(w, dur + 220, n >= 3 ? 3 : 2);
+      if (u.underPar) this.time.delayedCall(dur + (this.reduced ? 300 : 1250), () => this.world === w && this.proud());
+      if (u.perfect) this.perfectBeat(w, dur);
       this.lightUp(w, dur);
+    } else if (u.ended) {
+      // the program ran out before the exit: a shrug and a "?", not a red light
+      this.time.delayedCall(dur + 120, () => this.world === w && this.shrug());
     } else if (u.action === 'turn_left' || u.action === 'turn_right' || u.action === 'pick_up' || u.action === 'drop' || u.action === 'activate' || u.action === 'wait') {
       // a little dip for an action done on the spot
       if (!this.reduced) this.tweens.add({ targets: this.botPose, scaleY: 0.9, scaleX: 1.05, yoyo: true, duration: Math.min(90, dur / 2 || 90), ease: 'Quad.easeOut' });
+    }
+  }
+
+  /** Takes away the "?", dizzy stars and sparkle. */
+  private clearProps() {
+    for (const c of this.botProps.list.slice()) {
+      this.tweens.killTweensOf(c);
+      c.destroy();
+    }
+  }
+
+  /** A five-point star centred on (x, y). */
+  private star(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, colour: number, alpha = 1) {
+    const pts: Phaser.Geom.Point[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const k = i % 2 === 0 ? r : r * 0.45;
+      pts.push(new Phaser.Geom.Point(x + Math.cos(a) * k, y + Math.sin(a) * k));
+    }
+    g.fillStyle(colour, alpha);
+    g.fillPoints(pts, true);
+  }
+
+  /**
+   * The victory dance: LoopBot sways side to side with its antenna swinging. `beats` sways each way.
+   * With reduce motion it holds one happy lean instead.
+   */
+  private dance(w: World, delay: number, beats: number) {
+    if (this.reduced) {
+      this.time.delayedCall(delay, () => this.world === w && this.botPose.setAngle(-6));
+      return;
+    }
+    const sway = [];
+    for (let i = 0; i < beats; i++) sway.push({ angle: -11, duration: 130, ease: 'Sine.easeInOut' }, { angle: 11, duration: 130, ease: 'Sine.easeInOut' });
+    this.tweens.chain({ targets: this.botPose, delay, tweens: [...sway, { angle: 0, duration: 150, ease: 'Back.easeOut' }] });
+    for (let i = 0; i < beats; i++) this.time.delayedCall(delay + i * 260, () => this.world === w && this.wiggleAntenna(i % 2 ? -18 : 18));
+  }
+
+  /** Under par: LoopBot puffs up and leans back, and a gold star pops over its antenna. */
+  private proud() {
+    this.setMood('happy');
+    const g = this.add.graphics();
+    this.star(g, 0, 0, 6.5, 0xffd24a);
+    this.star(g, 0, 0, 3, 0xfff6c8);
+    g.setPosition(9, -58);
+    this.botProps.add(g);
+    if (this.reduced) {
+      this.botPose.setAngle(-5).setScale(1.06);
+      return;
+    }
+    g.setScale(0);
+    this.tweens.add({ targets: g, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: g, angle: 72, duration: 1400, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: this.botPose, scaleX: 1.08, scaleY: 1.1, angle: -6, duration: 220, ease: 'Back.easeOut' });
+    this.wiggleAntenna(14);
+  }
+
+  /** A run that stopped short: shoulders up, a flat "meh" eye, a drooping antenna and a "?" over its head. */
+  private shrug() {
+    this.setMood('shrug');
+    const q = this.add
+      .text(0, -60, '?', { fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '18px', fontStyle: 'bold', color: '#ffffff', stroke: '#2b2440', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setResolution(Math.max(1, Math.ceil(this.cameras.main.zoom)));
+    this.botProps.add(q);
+    if (this.reduced) return;
+    q.setScale(0.2).setAlpha(0);
+    this.tweens.add({ targets: q, scale: 1, alpha: 1, y: -64, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: q, angle: { from: -8, to: 8 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 260 });
+    // shoulders up, hold, down: twice, like a little "dunno"
+    this.tweens.chain({
+      targets: this.botPose,
+      tweens: [
+        { scaleY: 1.1, scaleX: 0.95, y: -2, duration: 140, ease: 'Quad.easeOut' },
+        { scaleY: 1, scaleX: 1, y: 0, duration: 160, delay: 180, ease: 'Quad.easeIn' },
+        { scaleY: 1.08, scaleX: 0.96, y: -2, duration: 120, ease: 'Quad.easeOut' },
+        { scaleY: 1, scaleX: 1, y: 0, duration: 180, delay: 120, ease: 'Back.easeOut' },
+      ],
+    });
+    this.tweens.killTweensOf(this.antenna);
+    this.tweens.add({ targets: this.antenna, angle: 26, duration: 260, ease: 'Sine.easeOut', yoyo: true, hold: 500 });
+  }
+
+  /** After a bump: three little stars circle LoopBot's head for a moment (still, with reduce motion). */
+  private dizzy() {
+    const stars = [0, 1, 2].map(() => {
+      const g = this.add.graphics();
+      this.star(g, 0, 0, 3.4, 0xffd24a);
+      this.botProps.add(g);
+      return g;
+    });
+    const place = (t: number) =>
+      stars.forEach((g, i) => {
+        const a = t * Math.PI * 2 + (i * Math.PI * 2) / 3;
+        g.setPosition(Math.cos(a) * 11, -42 + Math.sin(a) * 3.5);
+      });
+    place(0);
+    if (this.reduced) {
+      this.time.delayedCall(1200, () => stars.forEach((g) => g.scene && g.destroy()));
+      return;
+    }
+    const spin = { t: 0 };
+    this.tweens.add({ targets: spin, t: 2, duration: 1500, onUpdate: () => place(spin.t) });
+    this.tweens.add({ targets: stars, alpha: 0, delay: 1200, duration: 300, onComplete: () => stars.forEach((g) => g.scene && g.destroy()) });
+  }
+
+  /**
+   * The perfect-run beat: as LoopBot lands, everything on the board slows to a third for a moment
+   * while the camera leans in, a ring of light spreads from LoopBot, then it all eases back. Skipped
+   * with reduce motion (the floor still lights up and the chord still plays).
+   */
+  private perfectBeat(w: World, delay: number) {
+    if (this.reduced) return;
+    const cam = this.cameras.main;
+    this.time.delayedCall(delay, () => {
+      if (this.world !== w) return;
+      const base = cam.zoom;
+      this.tweens.timeScale = 0.35;
+      const ring = this.add.graphics().setDepth(this.bot.depth + 1);
+      this.layer.add(ring);
+      const grow = { t: 0 };
+      this.beat = this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        // counted in the slowed clock (x0.35): in and out takes about 900 ms on screen
+        duration: 140,
+        yoyo: true,
+        hold: 35,
+        ease: 'Sine.easeInOut',
+        onUpdate: (tw) => {
+          const k = tw.getValue() ?? 0;
+          cam.setZoom(base * (1 + 0.08 * k));
+          grow.t = Math.min(1, grow.t + 0.05);
+          ring.clear();
+          ring.lineStyle(3, 0xffffff, 0.7 * (1 - grow.t));
+          ring.strokeEllipse(this.bot.x, this.bot.y, TW * (0.4 + 2.2 * grow.t), TH * (0.4 + 2.2 * grow.t));
+        },
+        onComplete: () => this.endBeat(),
+      });
+      this.beat.once('stop', () => ring.destroy());
+      this.beat.once('complete', () => ring.destroy());
+    });
+  }
+
+  /** Ends the perfect-run beat at once: normal speed, and the camera back where fit() puts it. */
+  private endBeat() {
+    this.tweens.timeScale = 1;
+    const b = this.beat;
+    this.beat = null;
+    if (b && b.isPlaying()) {
+      b.stop();
+      this.fit();
     }
   }
 

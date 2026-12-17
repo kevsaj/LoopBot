@@ -156,20 +156,31 @@ export default function App() {
   }, []);
   // Elevator doors: they close, the floor changes behind them, and they open with a ding.
   const [doors, setDoors] = useState<'closing' | 'opening' | null>(null);
+  // The tower pull-back: riding up after a clear, the closed doors show a slice of the tower with
+  // the floor just cleared lighting up and LoopBot's car rising to the next one.
+  const [climb, setClimb] = useState<{ from: number; to: number } | null>(null);
   const doorTimer = useRef<number | undefined>(undefined);
-  const ride = useCallback((arrive: () => void) => {
+  const ride = useCallback((arrive: () => void, up?: { from: number; to: number }) => {
     if (reducedMotion()) return arrive();
     window.clearTimeout(doorTimer.current);
     setDoors('closing');
-    doorTimer.current = window.setTimeout(() => {
+    setClimb(null);
+    const open = () => {
       arrive();
       fx.ding();
+      setClimb(null);
       setDoors('opening');
       doorTimer.current = window.setTimeout(() => setDoors(null), 520);
+    };
+    doorTimer.current = window.setTimeout(() => {
+      if (!up) return open();
+      setClimb(up);
+      fx.unlock();
+      doorTimer.current = window.setTimeout(open, CLIMB_MS);
     }, 380);
   }, []);
   const go = useCallback(
-    (i: number) => {
+    (i: number, climbed = false) => {
       const n = Math.max(0, Math.min(levels.length - 1, i));
       ride(() => {
         setIndex(n);
@@ -179,7 +190,7 @@ export default function App() {
         } catch {
           /* ignore */
         }
-      });
+      }, climbed && n === i && i > 0 ? { from: i, to: i + 1 } : undefined);
     },
     [ride, levels, tower],
   );
@@ -360,6 +371,7 @@ export default function App() {
     <div className={`elevator ${doors}`} aria-hidden="true">
       <span className="door left" />
       <span className="door right" />
+      {climb && <ClimbView from={climb.from} to={climb.to} total={levels.length} />}
     </div>
   );
 
@@ -695,11 +707,38 @@ export default function App() {
         floorCount={levels.length}
         progress={progress}
         setProgress={setProgress}
-        onGo={(i) => leaveFloor(() => go(i))}
+        onGo={(i, climbed) => leaveFloor(() => go(i, climbed))}
         onTower={() => leaveFloor(() => setScreen('map'))}
       />
       {overlays}
       {elevator}
     </>
+  );
+}
+
+/** How long the tower pull-back holds between the doors closing and opening. */
+const CLIMB_MS = 1000;
+
+/**
+ * The tower pull-back after a clear: a slice of the tower, the floor just cleared lit up with its
+ * star, and LoopBot's car rising to the next floor. Shown between the closed elevator doors.
+ */
+function ClimbView({ from, to, total }: { from: number; to: number; total: number }) {
+  // Two floors below the one cleared and one above the next, kept inside the tower.
+  const top = Math.min(total, to + 1);
+  const bottom = Math.max(1, top - 4);
+  const floors: number[] = [];
+  for (let f = top; f >= bottom; f--) floors.push(f);
+  return (
+    <div className="climb">
+      <div className="climb-shaft" style={{ ['--climb-rows' as string]: floors.length, ['--climb-from' as string]: top - from, ['--climb-to' as string]: top - to }}>
+        {floors.map((f) => (
+          <div key={f} className={`climb-floor${f < from ? ' done' : ''}${f === from ? ' lit' : ''}${f === to ? ' next' : ''}`}>
+            <span className="climb-num">{f}</span>
+          </div>
+        ))}
+        <span className="climb-car" />
+      </div>
+    </div>
   );
 }
