@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { LEVELS } from './levels';
 import { TOWERS, towerOf } from './levels/towers';
 import { FloorScreen } from './editor/FloorScreen';
-import { TowerMap } from './TowerMap';
+import { BAND_NAMES, BAND_NEW, MiniBot, TowerMap } from './TowerMap';
 import { TitleScreen } from './TitleScreen';
 import { SettingsSheet } from './SettingsSheet';
 import { isUnlocked, loadProgress, saveProgress } from './progress';
 import type { Progress } from './progress';
 import { fx } from './audio/feedback';
-import { initMusic, setMusicTheme, themeForFloor, themeForOverflow } from './audio/music';
+import { initMusic, noteHz, setMusicTheme, stepNote, themeForFloor, themeForOverflow } from './audio/music';
 import { useRewards } from './rewards/useRewards';
 import { Locker } from './rewards/Locker';
 import { Toasts } from './rewards/Toasts';
@@ -156,20 +156,40 @@ export default function App() {
   }, []);
   // Elevator doors: they close, the floor changes behind them, and they open with a ding.
   const [doors, setDoors] = useState<'closing' | 'opening' | null>(null);
+  // The tower pull-back: riding up after a clear, the closed doors show a slice of the tower with
+  // the floor just cleared lighting up and LoopBot's car rising to the next one.
+  const [climb, setClimb] = useState<Climb | null>(null);
   const doorTimer = useRef<number | undefined>(undefined);
-  const ride = useCallback((arrive: () => void) => {
+  /** Opens the doors now: a tap during the pull-back skips the rest of it. */
+  const openNow = useRef<(() => void) | null>(null);
+  const ride = useCallback((arrive: () => void, up?: Climb) => {
     if (reducedMotion()) return arrive();
     window.clearTimeout(doorTimer.current);
     setDoors('closing');
-    doorTimer.current = window.setTimeout(() => {
+    setClimb(null);
+    openNow.current = null;
+    const open = () => {
+      window.clearTimeout(doorTimer.current);
+      openNow.current = null;
       arrive();
       fx.ding();
+      setClimb(null);
       setDoors('opening');
       doorTimer.current = window.setTimeout(() => setDoors(null), 520);
+    };
+    doorTimer.current = window.setTimeout(() => {
+      if (!up) return open();
+      setClimb(up);
+      fx.unlock();
+      // The car's timing, as in styles.css (.climb, .climb.fast, .climb.new-band): set off, then ride.
+      const [setOff, rideS] = up.band ? [0.5, 0.7] : up.ms < 1000 ? [0.2, 0.45] : [0.45, 0.6];
+      fx.rise(noteHz(stepNote(0)), setOff, rideS);
+      openNow.current = open;
+      doorTimer.current = window.setTimeout(open, up.ms);
     }, 380);
   }, []);
   const go = useCallback(
-    (i: number) => {
+    (i: number, climbed = false) => {
       const n = Math.max(0, Math.min(levels.length - 1, i));
       ride(() => {
         setIndex(n);
@@ -179,7 +199,7 @@ export default function App() {
         } catch {
           /* ignore */
         }
-      });
+      }, climbed && n === i && i > 0 ? climbFor(levels, progressRef.current, i) : undefined);
     },
     [ride, levels, tower],
   );
@@ -360,6 +380,7 @@ export default function App() {
     <div className={`elevator ${doors}`} aria-hidden="true">
       <span className="door left" />
       <span className="door right" />
+      {climb && <ClimbView climb={climb} onSkip={() => openNow.current?.()} />}
     </div>
   );
 
@@ -695,11 +716,107 @@ export default function App() {
         floorCount={levels.length}
         progress={progress}
         setProgress={setProgress}
-        onGo={(i) => leaveFloor(() => go(i))}
+        onGo={(i, climbed) => leaveFloor(() => go(i, climbed))}
         onTower={() => leaveFloor(() => setScreen('map'))}
       />
       {overlays}
       {elevator}
     </>
+  );
+}
+
+/** One floor in the tower pull-back's slice of the tower. */
+interface ClimbFloor {
+  n: number;
+  stars: number;
+  under: boolean;
+}
+
+/** What the tower pull-back shows: a slice of the tower around the floor just cleared. */
+interface Climb {
+  from: number;
+  to: number;
+  floors: ClimbFloor[];
+  /** The next floor's name, shown beside its number. */
+  title: string;
+  /** Riding into a new band: its name and, in Tower 1, what it brings ("New: loops"). */
+  band: { name: string; note?: string } | null;
+  /** How long it holds before the doors open: shorter once the player has seen it a few times. */
+  ms: number;
+}
+
+const CLIMB_SEEN = 'loopbot.climbSeen';
+
+/** The pull-back for clearing floor `from` (1-based) and riding up to the next. */
+function climbFor(levels: LevelFile[], progress: Progress, from: number): Climb | undefined {
+  const to = from + 1;
+  if (to > levels.length) return undefined;
+  const top = Math.min(levels.length, to + 1);
+  const bottom = Math.max(1, top - 4);
+  const floors: ClimbFloor[] = [];
+  for (let f = top; f >= bottom; f--) {
+    const id = levels[f - 1].id;
+    floors.push({ n: f, stars: progress.stars[id] ?? 0, under: progress.underPar?.[id] !== undefined });
+  }
+  const next = levels[to - 1];
+  const band = next.band !== levels[from - 1].band ? { name: t(BAND_NAMES[next.band] ?? next.band), note: BAND_NEW[next.band] && t(BAND_NEW[next.band]) } : null;
+  let seen = 0;
+  try {
+    seen = Number(localStorage.getItem(CLIMB_SEEN)) || 0;
+    localStorage.setItem(CLIMB_SEEN, String(seen + 1));
+  } catch {
+    /* ignore */
+  }
+  // A new band always gets the full moment; otherwise it gets quicker after the first few rides.
+  const ms = band ? 2100 : seen < 6 ? 1300 : 850;
+  return { from, to, floors, title: next.title, band, ms };
+}
+
+/**
+ * The tower pull-back after a clear: a slice of the tower between the closed elevator doors. The
+ * floor just cleared lights up with the stars it earned, a little LoopBot (in the player's own look)
+ * rides its car up to the next floor while the display ticks over, and riding into a new band shows
+ * its name. A tap skips it.
+ */
+function ClimbView({ climb, onSkip }: { climb: Climb; onSkip(): void }) {
+  const { from, to, floors, title, band } = climb;
+  const top = floors[0].n;
+  const fast = climb.ms < 1000;
+  return (
+    <div className={`climb${fast ? ' fast' : ''}${band ? ' new-band' : ''}`} onPointerDown={onSkip}>
+      <div className="climb-display" aria-hidden="true">
+        <span className="climb-digits">
+          <span>{from}</span>
+          <span>{to}</span>
+        </span>
+      </div>
+      <div className="climb-shaft" style={{ ['--climb-from' as string]: top - from, ['--climb-to' as string]: top - to }}>
+        {floors.map((f) => (
+          <div key={f.n} className={`climb-floor${f.n < from ? ' done' : ''}${f.n === from ? ' lit' : ''}${f.n === to ? ' next' : ''}${f.under && f.n === from ? ' under' : ''}`}>
+            <span className="climb-num">{f.n}</span>
+            {f.n === from && f.stars > 0 && (
+              <span className="climb-stars">
+                {[1, 2, 3].map((k) => (
+                  <i key={k} className={k <= f.stars ? 'on' : ''} style={{ animationDelay: `${0.15 + k * 0.09}s` }}>
+                    ★
+                  </i>
+                ))}
+              </span>
+            )}
+            {f.n === to && <span className="climb-title">{title}</span>}
+          </div>
+        ))}
+        <span className="climb-car">
+          <MiniBot />
+        </span>
+      </div>
+      {band && (
+        <div className="climb-band">
+          <span className="next-chip">{t('Up next')}</span>
+          <b>{band.name}</b>
+          {band.note && <span className="climb-band-note">{band.note}</span>}
+        </div>
+      )}
+    </div>
   );
 }

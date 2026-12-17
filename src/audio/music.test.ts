@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composeLead, themeForFloor, themeForOverflow } from './music';
+import { composeLead, noteHz, stepNote, themeForFloor, themeForOverflow } from './music';
 import type { Theme } from './music';
 
 const THEMES: Theme[] = ['title', 'lobby', 'maintenance', 'workshop', 'control', 'rooftop', 'daily', 'frostgate', 'glacier', 'signal', 'aurora', 'summit', 'dunegate', 'furnace', 'bazaar', 'mirage', 'crown', 'ferry', 'garden', 'loom', 'lantern', 'pinnacle', 'quay', 'crane', 'ropewalk', 'office', 'crest', 'atrium', 'skybridge', 'batik', 'mirror', 'twintops', 'tessera', 'fernhall', 'cloister', 'nautilus', 'canopy', 'frontdesk', 'evidence', 'briefing', 'cells', 'watchtower', 'brickyard', 'lapisgate', 'gardens', 'starstair', 'cloudtop'];
@@ -64,5 +64,24 @@ describe('music', () => {
     expect(second).not.toEqual(first);
     const opening = (ns: typeof first) => ns.filter((n) => n.step < 32).map((n) => n.midi);
     expect(opening(second)).toEqual(opening(first));
+  });
+});
+
+describe('run melody', () => {
+  it('climbs a scale in the theme key, then comes back down', () => {
+    const notes = Array.from({ length: 15 }, (_, i) => stepNote(i, 'lobby'));
+    for (let i = 1; i < 8; i++) expect(notes[i]).toBeGreaterThan(notes[i - 1]);
+    for (let i = 8; i < 15; i++) expect(notes[i]).toBeLessThan(notes[i - 1]);
+    expect(notes[14]).toBe(notes[0]);
+  });
+
+  it('stays in a pleasant range for every theme', () => {
+    for (const th of THEMES) {
+      for (let i = 0; i < 30; i++) {
+        const hz = noteHz(stepNote(i, th));
+        expect(hz).toBeGreaterThan(200);
+        expect(hz).toBeLessThan(1400);
+      }
+    }
   });
 });

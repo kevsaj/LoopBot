@@ -73,3 +73,31 @@ describe('Colourful mode', () => {
     }
   });
 });
+
+describe('Colourful mode default (1.1.2)', () => {
+  const store = new Map<string, string>();
+  const ls = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+
+  it('is on for a new install, off for an existing player who never chose, and keeps any choice', async () => {
+    (globalThis as { localStorage?: unknown }).localStorage = ls;
+    const { colourfulOn, settleColourfulDefault } = await import('./colourful');
+    settleColourfulDefault();
+    expect(colourfulOn()).toBe(true);
+
+    store.clear();
+    store.set('loopbot.progress', '{}');
+    settleColourfulDefault();
+    expect(colourfulOn()).toBe(false);
+
+    store.clear();
+    store.set('loopbot.progress', '{}');
+    store.set('loopbot.colourful', '1');
+    settleColourfulDefault();
+    expect(colourfulOn()).toBe(true);
+
+    store.clear();
+    store.set('loopbot.colourful', '0');
+    settleColourfulDefault();
+    expect(colourfulOn()).toBe(false);
+  });
+});

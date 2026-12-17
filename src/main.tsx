@@ -7,7 +7,7 @@ import { restoreSaves } from './storage/persist';
 import { applyTextSize, readDeviceTextSize } from './textSize';
 import { applyMotion } from './a11y/motion';
 import { applyContrast } from './a11y/contrast';
-import { applyColourful } from './colourful';
+import { applyColourful, settleColourfulDefault } from './colourful';
 import { watchDialogs } from './a11y/dialogs';
 import { applyDisplay, devPcPreview } from './display';
 
@@ -24,6 +24,7 @@ void Promise.allSettled([restoreSaves(), readDeviceTextSize()]).finally(() => {
   applyTextSize();
   applyMotion();
   applyContrast();
+  settleColourfulDefault();
   applyColourful();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

@@ -22,9 +22,10 @@ import { canvasToBlob, drawShareCard } from '../shareImage';
 import { towerOf } from '../levels/towers';
 import { LEVELS } from '../levels';
 import { IDLE_HELP_MS, STEP_HELP_AFTER, introPalette, isGuideFloor, isIntroFloor, newCommands, nextStep, pathPreview } from './firstFloors';
-import type { BoardUpdate } from '../board/BoardScene';
+import type { BoardUpdate, PathDots } from '../board/BoardScene';
 import { BackButton, Icon } from '../ui/Icon';
 import { fx } from '../audio/feedback';
+import { noteHz, stepNote } from '../audio/music';
 import { bumpMs, landMs } from '../fx/feel';
 import { reducedMotion } from '../a11y/motion';
 import { SettingsSheet } from '../SettingsSheet';
@@ -76,7 +77,8 @@ interface Props {
   floorCount: number;
   progress: Progress;
   setProgress(update: (p: Progress) => Progress): void;
-  onGo(index: number): void;
+  /** `climbed`: the player pressed Next after clearing this floor (the ride up shows the tower pull-back). */
+  onGo(index: number, climbed?: boolean): void;
   onTower(): void;
   /** Set when this is the daily challenge rather than a tower floor. */
   daily?: DailyProps;
@@ -149,6 +151,9 @@ export function routineName(r: Routine, partner: PartnerName | null = null): str
   if (partner && r === PARTNER_ROUTINE) return partner;
   return r === 'main' ? t('Main') : r;
 }
+
+/** How much longer the results card waits after a perfect run, for the perfect-run beat on the board. */
+const PERFECT_HOLD_MS = 900;
 
 export function stars(level: LevelFile, commands: number, steps: number) {
   if (commands <= level.par.commands && steps <= level.par.steps) return 3;
@@ -267,6 +272,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   }, [idleArmed, level.id]);
   // The results card waits for the light-up wave; a reset or a new run cancels it.
   const resultsTimer = useRef<number | undefined>(undefined);
+  /** Tiles LoopBot stood on during this run, so a failed run can show where it went off. */
+  const trailRef = useRef<{ x: number; y: number }[]>([]);
   useEffect(() => () => window.clearTimeout(resultsTimer.current), []);
 
   const reset = useCallback(
@@ -311,6 +318,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       setChecks(null);
       setLucky(false);
       runner.current = new Runner(program, level, pick);
+      const w0 = runner.current.snapshot();
+      trailRef.current = [{ x: w0.bot.x, y: w0.bot.y }];
       fx.voice('ready');
       setOutcome(null);
       setCrashId(null);
@@ -320,11 +329,14 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     const ev = r.step();
     const world: World = r.snapshot();
     setSteps(r.steps);
+    const lastTile = trailRef.current[trailRef.current.length - 1];
+    if (!lastTile || lastTile.x !== world.bot.x || lastTile.y !== world.bot.y) trailRef.current.push({ x: world.bot.x, y: world.bot.y });
     if (ev) {
       // Precinct 404: light up what both bots are running
       setActiveIds(new Set([ev.blockId, ...ev.callStack, ...(world.partner && ev.twin ? [ev.twin.blockId, ...ev.twin.callStack] : [])]));
       // A move that lands gets its footfall when LoopBot touches down (src/fx/feel.ts).
-      if (ev.ok) fx.step(ev.action, ev.action === 'forward' || ev.action === 'jump' ? landMs(SPEEDS[speed].ms) : 0);
+      // Each step sings the next note of the run's melody, in the floor music's key.
+      if (ev.ok) fx.step(ev.action, ev.action === 'forward' || ev.action === 'jump' ? landMs(SPEEDS[speed].ms) : 0, noteHz(stepNote(r.steps - 1)));
       // Say what each step did. Turns get spelled out: they spin LoopBot without moving it,
       // which new players often miss when they only watch the board.
       if (world.partner) setTerminal(partnerLine(ev, world));
@@ -338,11 +350,22 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     }
     const o = r.outcome;
     const cleared = o?.status === 'cleared';
+    // The Wonky Keep: every outcome counts, so a clear is judged on the slowest one
+    const all = o && keep ? runAllOutcomes(program, level) : null;
+    const allClear = !all || all.every((x) => x.status === 'cleared');
+    const judged = all && allClear ? Math.max(...all.map((x) => x.steps)) : (o?.steps ?? 0);
+    // A clean clear at par (3 stars) gets the perfect-run beat; under par, LoopBot is proud too.
+    const hasPar = !customRef.current?.noPar;
+    const perfect = cleared && allClear && hasPar && stars(level, countCommands(program), judged) === 3;
+    const proud = perfect && beatsPar(level.par, countCommands(program), judged);
     setBoard({
       world,
       action: ev?.action,
       crashed: o?.status === 'crashed',
       cleared,
+      ended: o?.status === 'ended',
+      perfect,
+      underPar: proud,
       stars: cleared ? stars(level, countCommands(program), o.steps) : undefined,
       stepMs: SPEEDS[speed].ms,
       ...(world.twin
@@ -353,10 +376,6 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           }
         : {}),
     });
-    // The Wonky Keep: every outcome counts, so a clear is judged on the slowest one
-    const all = o && keep ? runAllOutcomes(program, level) : null;
-    const allClear = !all || all.every((x) => x.status === 'cleared');
-    const judged = all && allClear ? Math.max(...all.map((x) => x.steps)) : (o?.steps ?? 0);
     if (o) {
       setPlaying(false);
       setOutcome(o);
@@ -396,7 +415,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
         // The fanfare waits for LoopBot to land on the lift.
         const land = landMs(SPEEDS[speed].ms);
         fx.win(land);
-        fx.voice('yay', 0.55 + land / 1000);
+        if (perfect) fx.perfect(land + 380);
+        fx.voice(proud ? 'proud' : 'yay', 0.55 + land / 1000);
         if (customRef.current) {
           setPrevBest(0);
           setCustomNote(customRef.current.onClear(countCommands(program), o.steps, s) || null);
@@ -427,7 +447,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           track({ type: 'floor_clear', floor: level.id, stars: s, runs: v.runs, hints: v.hints, seconds });
         }
         window.clearTimeout(resultsTimer.current);
-        resultsTimer.current = window.setTimeout(() => setShowResults(true), SPEEDS[speed].ms + 900); // let the light-up wave play first
+        // let the light-up wave play first (and the perfect-run beat, which holds the moment a little longer)
+        resultsTimer.current = window.setTimeout(() => setShowResults(true), SPEEDS[speed].ms + 900 + (perfect && !reducedMotion() ? PERFECT_HOLD_MS : 0));
       } else {
         setActiveIds(new Set());
         setTerminal(
@@ -436,9 +457,10 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
             : tn(o.steps, '> program ended after {n} step. Not there yet: add more commands.', '> program ended after {n} steps. Not there yet: add more commands.'),
         );
         announce(describeBrief(world));
-        // Floor 1's starter stops short on purpose: that run is a first step, so it doesn't get the "no" buzz.
+        // A run that stops short isn't wrong, just unfinished: LoopBot shrugs with a puzzled "hm?"
+        // instead of a "no" buzz. Floor 1's starter stops short on purpose, so it gets a hopeful rise.
         if (level.id === 't1-f01') fx.onTheWay();
-        else fx.denied();
+        else fx.voice('hmm', 0.12);
         setMissed((n) => n + 1);
         fail();
       }
@@ -446,6 +468,9 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       setPlaying(false);
     }
   }, [program, level, speed, setProgress, fail, keep, outcomeCount, floorNumber]);
+  // A failed run (a bump, or a stop short of the exit): the dots show where LoopBot went, and the
+  // cross where it went off, until the next edit or run. Not on typed-code floors (pro mode).
+  const failed = !playing && (outcome?.status === 'crashed' || outcome?.status === 'ended');
 
   // Run loop
   const stepRef = useRef(stepOnce);
@@ -702,6 +727,12 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       progress.tutorial && !custom && !daily && !overflow && !playing && (steps === 0 || stoppedShort) ? pathPreview(level, program) : null,
     [progress.tutorial, custom, daily, overflow, playing, steps, stoppedShort, level, program],
   );
+  // Every other floor after a failed run: the run's own footsteps, to where it went off (no route on, so no spoilers).
+  const trail = useMemo<PathDots | null>(() => {
+    if (!failed || level.typing || board.world.twin || trailRef.current.length === 0) return null;
+    const b = board.world.bot;
+    return { tiles: trailRef.current.slice(), crashAt: outcome?.status === 'crashed' ? { x: b.x, y: b.y, facing: board.action === 'forward' || board.action === 'jump' ? b.facing : undefined } : null };
+  }, [failed, level.typing, board, outcome]);
   // Floor 1 after a short run: say how far is left, in forwards, instead of a general "not far enough".
   const tipText =
     tut === 'more' && level.id === 't1-f01' && preview && preview.left > 0
@@ -780,7 +811,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       </header>
 
       <section className={`board-wrap band-${level.band}`} data-flavour={flavourOf(level.band)}>
-        <Board update={board} rotateSignal={rotateSignal} band={level.band} preview={preview} />
+        <Board update={board} rotateSignal={rotateSignal} band={level.band} preview={preview ?? trail} />
         <div className="step-counter">
           <span>
             {t('{used} / {slots} commands', { used: total, slots: Object.values(level.slots).reduce((a, b) => a + (b ?? 0), 0) })}
@@ -1036,7 +1067,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
           outro={level.story.outro}
           onClose={() => setShowResults(false)}
           onRetry={reset}
-          onNext={() => onGo(floorNumber)}
+          onNext={() => onGo(floorNumber, true)}
           onTower={onTower}
           onSurvey={offerSurvey ? () => setSheet('survey') : undefined}
           custom={custom && { note: customNote, noPar: custom.noPar, title: custom.title }}
