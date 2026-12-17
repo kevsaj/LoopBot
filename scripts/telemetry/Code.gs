@@ -189,12 +189,13 @@ function setupFloors_() {
 
 // --- Funnel ---
 // Per install: when it first appeared, which version it started on, and what it did in its first
-// session (from its first event until its next 'session' event, at most 2 hours) and on later days.
+// half hour (players often open the app twice in the first minute, so the next 'session' event is
+// no use as the end of a first session) and on later days.
 // Days are calendar days in the script's time zone (File > Project settings).
 
 /** Install ids to leave out of the Funnel (your own test phones), e.g. ['ea9c505b-...']. */
 var FUNNEL_SKIP = [];
-var FIRST_SESSION_MAX_MS = 2 * 60 * 60 * 1000;
+var FIRST_SESSION_MS = 30 * 60 * 1000;
 
 function refreshFunnel() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -230,13 +231,8 @@ function refreshFunnel() {
       return a.t - b.t;
     });
     var start = rows[0].t;
-    var end = start + FIRST_SESSION_MAX_MS;
-    for (var i = 1; i < rows.length; i++) {
-      if (rows[i].type === 'session' && rows[i].t > start) {
-        end = Math.min(end, rows[i].t);
-        break;
-      }
-    }
+    var end = start + FIRST_SESSION_MS;
+    var firstFloorAt = null;
     var firstDay = dayNum(dayOf(start));
     var p = { version: rows[0].version, age: today - firstDay, firstRunSec: null, run1: false, f5first: false, f1open: false, f1clear: false, f2open: false, f2clear: false, d1: false, d7: false, dailySolved: false, dailyShared: false, shared: false, extra: {} };
     rows.forEach(function (r) {
@@ -244,9 +240,10 @@ function refreshFunnel() {
       var d = dayNum(dayOf(r.t)) - firstDay;
       if (d === 1) p.d1 = true;
       if (d >= 7) p.d7 = true;
-      if (r.type === 'run' && first && p.firstRunSec === null) {
+      if (r.type === 'floor_start' && firstFloorAt === null) firstFloorAt = r.t;
+      if (r.type === 'run' && first && !p.run1) {
         p.run1 = true;
-        p.firstRunSec = Math.round((r.t - start) / 1000);
+        if (firstFloorAt !== null) p.firstRunSec = Math.round((r.t - firstFloorAt) / 1000);
       }
       if (r.type === 'floor_start' && r.floor === 't1-f01') p.f1open = true;
       if (r.type === 'floor_start' && r.floor === 't1-f02') p.f2open = true;
@@ -302,7 +299,7 @@ function refreshFunnel() {
   var METRICS = [
     ['Players (installs)', '', function (l) { return String(l.length); }],
     ['Pressed Run in first session', '95%', function (l) { return rate(l, all, function (p) { return p.run1; }); }],
-    ['Median time to first Run (from opening the app)', '10 s', median],
+    ['Median time to first Run (from opening the first floor)', '10 s', median],
     ['Cleared Floor 1 (of players who opened it)', '90%', function (l) { return rate(l, function (p) { return p.f1open; }, function (p) { return p.f1clear; }); }],
     ['Cleared Floor 2 (of players who opened it)', '', function (l) { return rate(l, function (p) { return p.f2open; }, function (p) { return p.f2clear; }); }],
     ['Reached Floor 5 in first session', '60%', function (l) { return rate(l, all, function (p) { return p.f5first; }); }],
@@ -322,7 +319,7 @@ function refreshFunnel() {
     return [m[0], m[1]].concat(groups.map(function (g) { return m[2](g.list); }));
   });
   rows.push(['']);
-  rows.push(['Updated ' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm') + '. First session = until the next app open, at most 2 hours. Days are calendar days.']);
+  rows.push(['Updated ' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm') + '. First session = the first 30 minutes. Days are calendar days.']);
   var width = head.length;
   rows = rows.map(function (r) {
     while (r.length < width) r.push('');

@@ -8,6 +8,7 @@ import { msg } from './i18n';
 
 /** Newest first. Each line goes through t() where it's shown, so it needs a French entry. */
 export const WHATS_NEW: Record<string, string> = {
+  '1.1.2': msg('New: LoopBot dances, shrugs and gets dizzy, a perfect run sings, and the elevator shows your climb. Stuck on an early floor? "Show me the next step" turns up sooner.'),
   '1.1.1': msg('New: a guide route on Floors 1 and 2, a clearer facing arrow (thanks, testers!), and a bin to delete lines.'),
 };
 
