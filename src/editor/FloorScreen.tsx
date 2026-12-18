@@ -709,6 +709,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
     () => (!custom && !daily && !overflow && !playing && (missed >= STEP_HELP_AFTER || (idleHelp && !hasRun)) && isIntroFloor(level.id) ? nextStep(level, program) : null),
     [custom, daily, overflow, playing, missed, idleHelp, hasRun, level, program],
   );
+  const footRef = useRef<HTMLDivElement>(null);
+  useTipRoom(footRef, showTip || !!helpStep);
   const applyHelpStep = () => {
     if (!helpStep) return;
     fx.snap();
@@ -828,10 +830,12 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
         <button type="button" className="rotate-btn" onClick={() => (fx.tap(), setRotateSignal((n) => n + 1))} aria-label={t('Rotate view: turn the camera a quarter turn. LoopBot does not move.')}>
           <Icon name="rotate" size={16} /> {t('Rotate view')}
         </button>
-        {/* The tutorial tip floats over the foot of the board, above PATCH's line, so it never takes
+        {/* The tutorial tip sits at the foot of the board, above PATCH's line, so it never takes
             room from the program (on short or zoomed-in phones that room is only a few lines). On those
-            short screens the tip stands in for PATCH's line until it is tapped away or done. */}
-        <div className={`board-foot${showTip || helpStep ? ' with-tip' : ''}`}>
+            short screens the tip stands in for PATCH's line until it is tapped away or done.
+            While a tip shows, the board itself is fitted above it (useTipRoom), so the tip never
+            hides any of the route. */}
+        <div ref={footRef} className={`board-foot${showTip || helpStep ? ' with-tip' : ''}`}>
           {helpStep && (
             <button type="button" className="step-help" onClick={applyHelpStep}>
               <Icon name="hint" size={18} /> {t('Show me the next step')}
@@ -1140,4 +1144,42 @@ function TapHand() {
       </svg>
     </span>
   );
+}
+
+/**
+ * Keeps the board clear of the tip at its foot. The board already leaves room for PATCH's one line
+ * below it (BoardScene fit()), but a tip or "Show me the next step" stacks on top of that line and
+ * used to cover the front rows of the board (Floor 1 on a Galaxy S26, Dec 18 tester note). While one
+ * shows, the extra height it takes is set as --tip-room on the board area, and the board's canvas
+ * stops that far above the bottom (styles.css), so Phaser refits the whole route above the tip.
+ */
+function useTipRoom(footRef: React.RefObject<HTMLDivElement | null>, on: boolean) {
+  useEffect(() => {
+    const foot = footRef.current;
+    const wrap = foot?.parentElement;
+    if (!foot || !wrap) return;
+    // PATCH's line, as tall as it is when no tip shows (on short screens the tip hides it).
+    let lineH = 0;
+    const measure = () => {
+      const term = foot.querySelector<HTMLElement>('.terminal');
+      const termShown = !!term && term.offsetHeight > 0;
+      if (!on) {
+        if (termShown) lineH = term.offsetHeight;
+        wrap.style.removeProperty('--tip-room');
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(foot).rowGap) || 0;
+      const tip = foot.firstElementChild as HTMLElement | null;
+      const tipH = tip && tip !== term ? tip.offsetHeight + gap : 0;
+      // With the line still showing, the tip is all extra; when the tip takes the line's place, only
+      // what it takes beyond that line is.
+      const room = termShown ? tipH : Math.max(0, tipH - gap - (lineH || 30));
+      // a little air between the board's front edge and the tip
+      wrap.style.setProperty('--tip-room', `${Math.round(room + (room ? 6 : 0))}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(foot);
+    return () => ro.disconnect();
+  }, [footRef, on]);
 }
