@@ -310,7 +310,7 @@ function refreshFunnel() {
     ['Saved a replay (feature not built yet)', '', count('replay_saved')],
     ['Opened a shared link (feature not built yet)', '', count('link_opened')],
     ['Turned on cozy mode (feature not built yet)', '', count('cozy_on')],
-    ['First launch went straight to Floor 1 (not built yet)', '', count('first_launch_skip')],
+    ['First launch went straight to Floor 1 (builds from 1.1.3)', '', count('first_launch_skip')],
     ['Store page to install', '30%', function (l) { return l === players ? 'See Play Console > Store performance and App Store Connect > Analytics' : ''; }],
   ];
 
