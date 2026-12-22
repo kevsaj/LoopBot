@@ -8,6 +8,7 @@ import { applyTextSize, readDeviceTextSize } from './textSize';
 import { applyMotion } from './a11y/motion';
 import { applyContrast } from './a11y/contrast';
 import { applyColourful, settleColourfulDefault } from './colourful';
+import { settleFirstLaunch } from './firstLaunch';
 import { watchDialogs } from './a11y/dialogs';
 import { applyDisplay, devPcPreview } from './display';
 
@@ -24,6 +25,7 @@ void Promise.allSettled([restoreSaves(), readDeviceTextSize()]).finally(() => {
   applyTextSize();
   applyMotion();
   applyContrast();
+  settleFirstLaunch(); // before anything else writes a save, so a new install still looks new
   settleColourfulDefault();
   applyColourful();
   createRoot(document.getElementById('root')!).render(

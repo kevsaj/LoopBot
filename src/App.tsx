@@ -20,7 +20,8 @@ import { refreshReminders } from './reminder';
 import { reducedMotion } from './fx/confetti';
 import { preloadBoard } from './board/Board';
 import { listenForBack } from './native';
-import { startTelemetry } from './telemetry';
+import { startTelemetry, track } from './telemetry';
+import { isFirstLaunch } from './firstLaunch';
 import { Interlude } from './story/Interlude';
 import { interludeAfter, markInterludeSeen } from './story/interludes';
 import type { Interlude as Beat } from './story/interludes';
@@ -53,6 +54,9 @@ import { ExitCard } from './survey/SurveyCards';
 
 /** How deep each screen sits, for the direction of the slide between them. */
 const SCREEN_DEPTH = { title: 0, map: 1, maker: 1, overflow: 2, floor: 2, daily: 2, warmup: 2, custom: 2, climb: 3 } as const;
+
+/** The first-launch skip is logged once per app start. */
+let firstSkipSent = false;
 
 /** Each tower remembers its own floor: Tower 1 keeps the original key so old saves carry over. */
 const floorKey = (tower: number) => (tower === 1 ? 'loopbot.floor' : `loopbot.floor.t${tower}`);
@@ -100,9 +104,12 @@ export default function App() {
       /* ignore */
     }
   }, []);
-  // Every launch opens on the title screen, whose intro plays once per session; its Play button
-  // goes to the next floor (Floor 1 for a new player), and the tower map is one tap further.
-  const [screen, setScreen] = useState<'title' | 'map' | 'floor' | 'daily' | 'warmup' | 'maker' | 'custom' | 'overflow' | 'climb'>('title');
+  // A brand-new install's first launch opens straight onto Floor 1 (src/firstLaunch.ts). Every
+  // other launch opens on the title screen, whose intro plays once per session; its Play button
+  // goes to the next floor, and the tower map is one tap further.
+  const [screen, setScreen] = useState<'title' | 'map' | 'floor' | 'daily' | 'warmup' | 'maker' | 'custom' | 'overflow' | 'climb'>(() =>
+    isFirstLaunch() && tower === 1 && index === 0 ? 'floor' : 'title',
+  );
   // Screens slide in from the side you're heading: deeper (title, map, floor) from the right,
   // back up from the left. styles.css keys the move off <html data-nav>; Reduce motion turns it off.
   const lastScreen = useRef(screen);
@@ -143,6 +150,10 @@ export default function App() {
   useEffect(() => {
     void preloadBoard();
     startTelemetry();
+    if (isFirstLaunch() && !firstSkipSent) {
+      firstSkipSent = true; // once, even when StrictMode runs this effect twice in development
+      track({ type: 'first_launch_skip', floor: levels[0].id });
+    }
     void initPurchases();
     initMusic();
   }, []);

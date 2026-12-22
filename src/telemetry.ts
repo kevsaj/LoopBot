@@ -37,11 +37,12 @@ export type StatEvent =
   | { type: 'floor_clear'; floor: string; stars: number; runs: number; hints: number; seconds: number }
   | { type: 'floor_leave'; floor: string; cleared: boolean; runs: number; hints: number; seconds: number }
   /** The player shared something and the share went through (not cancelled). `result` says what. */
-  | { type: 'share'; floor: string; result: ShareKind };
+  | { type: 'share'; floor: string; result: ShareKind }
+  /** A brand-new install's first launch skipped the title screen and opened on this floor (src/firstLaunch.ts). */
+  | { type: 'first_launch_skip'; floor: string };
 // Reserved for features that don't exist yet; Code.gs already accepts them, so turning one on
 // later needs no redeploy: 'replay_saved' (replay GIF), 'link_opened' (a shared puzzle or daily
-// link opened the app), 'cozy_on' (cozy mode switched on), 'first_launch_skip' (first launch
-// opened straight onto Floor 1).
+// link opened the app), 'cozy_on' (cozy mode switched on).
 
 /** What was shared: the daily or boss card, a tower floor's picture, or a player-made floor's code. */
 export type ShareKind = 'daily' | 'boss' | 'floor' | 'custom' | 'maker';
