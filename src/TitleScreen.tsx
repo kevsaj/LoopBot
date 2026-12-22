@@ -42,7 +42,7 @@ interface Props {
 const INTRO_MS = 1500;
 
 /** LoopBot, large, drawn like the app icon. The eye and antenna light are separate so they can boot. */
-function BigBot({ poked }: { poked: boolean }) {
+export function BigBot({ poked }: { poked: boolean }) {
   // Paint and eye colours come from the player's look (CSS variables set by applyLookCss).
   const top = { fill: 'var(--bot-top, #f6f1e6)' };
   const side = { fill: 'var(--bot-left, #d9d0bd)' };

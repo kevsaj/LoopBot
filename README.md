@@ -12,6 +12,7 @@ npm run dev          # http://localhost:5173 (also on your LAN, so you can open 
 npm test             # simulation tests + level checks
 npm run build        # static build in dist/ (works on any web server or inside Capacitor)
 npm run build:demo   # the itch.io demo in dist-demo/: Floors 1 to 10, no reference solutions
+npm run build:web    # the web daily in dist-web/, for kisstudios.net/loopbot/daily (see src/web/)
 ```
 
 To try it on a phone, run `npm run dev` and open the "Network" URL it prints, on the same Wi-Fi.

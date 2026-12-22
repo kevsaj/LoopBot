@@ -13,12 +13,12 @@
 
 import { Capacitor } from '@capacitor/core';
 import { version } from '../package.json';
-import { DEMO } from './demo';
+import { DEMO, WEB_DAILY } from './demo';
 import { deviceSummary } from './deviceInfo';
 
 const URL_ = (import.meta.env.VITE_TELEMETRY_URL as string | undefined)?.trim() || '';
 /** True when this build has somewhere to send stats and feedback. */
-export const TELEMETRY_AVAILABLE = !DEMO && /^https:\/\//.test(URL_);
+export const TELEMETRY_AVAILABLE = (!DEMO || WEB_DAILY) && /^https:\/\//.test(URL_);
 export const FEEDBACK_EMAIL = 'kisstudios98@gmail.com';
 
 const ON_KEY = 'loopbot.stats';
@@ -39,10 +39,13 @@ export type StatEvent =
   /** The player shared something and the share went through (not cancelled). `result` says what. */
   | { type: 'share'; floor: string; result: ShareKind }
   /** A brand-new install's first launch skipped the title screen and opened on this floor (src/firstLaunch.ts). */
-  | { type: 'first_launch_skip'; floor: string };
+  | { type: 'first_launch_skip'; floor: string }
+  /** The web daily was opened from a shared link (`floor` is the daily's id). */
+  | { type: 'link_opened'; floor: string }
+  /** The web daily's App Store or Android beta button was tapped. */
+  | { type: 'web_store'; result: 'ios' | 'android' };
 // Reserved for features that don't exist yet; Code.gs already accepts them, so turning one on
-// later needs no redeploy: 'replay_saved' (replay GIF), 'link_opened' (a shared puzzle or daily
-// link opened the app), 'cozy_on' (cozy mode switched on).
+// later needs no redeploy: 'replay_saved' (replay GIF) and 'cozy_on' (cozy mode switched on).
 
 /** What was shared: the daily or boss card, a tower floor's picture, or a player-made floor's code. */
 export type ShareKind = 'daily' | 'boss' | 'floor' | 'custom' | 'maker';
@@ -92,6 +95,7 @@ function installId() {
 }
 
 function platform() {
+  if (WEB_DAILY) return 'web-daily'; // its own column in the Funnel tab
   try {
     return Capacitor.getPlatform(); // 'android' | 'ios' | 'web'
   } catch {

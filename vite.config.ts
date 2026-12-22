@@ -32,10 +32,44 @@ function shippedLevels(demo: boolean): Plugin {
   };
 }
 
+/**
+ * The web daily's page (mode 'web'): its own title, description and link-preview card, so a shared
+ * link shows "LoopBot Daily" in chats. The preview picture sits beside the page (og.png), put there
+ * with the built files on the site.
+ */
+const WEB_URL = 'https://www.kisstudios.net/loopbot/daily';
+function webDailyPage(): Plugin {
+  const title = 'LoopBot Daily: a robot puzzle a day';
+  const description = 'A new coding puzzle every day. Guide LoopBot to the exit with as few blocks as you can, then share your result. Free in your browser, no sign-up.';
+  const tags = [
+    `<meta name="description" content="${description}" />`,
+    `<link rel="canonical" href="${WEB_URL}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="KIS Studios" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:url" content="${WEB_URL}" />`,
+    `<meta property="og:image" content="${WEB_URL}/og.png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="apple-itunes-app" content="app-id=6832713890" />`,
+  ].join('\n    ');
+  return {
+    name: 'loopbot-web-daily-page',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace('<title>LoopBot</title>', `<title>${title}</title>\n    ${tags}`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [shippedLevels(mode === 'demo'), react()],
+  // The web daily (mode 'web') is the demo plus the daily, so it carries the same floors.
+  plugins: [shippedLevels(mode === 'demo' || mode === 'web'), react(), ...(mode === 'web' ? [webDailyPage()] : [])],
   // Relative paths so the same build works on itch.io, a web server and inside Capacitor.
-  base: './',
+  // The web daily lives at kisstudios.net/loopbot/daily, which may be opened without a trailing slash.
+  base: mode === 'web' ? '/loopbot/daily/' : './',
   build: {
     chunkSizeWarningLimit: 2000,
     // Older phones run an older WebView than you'd think: Android System WebView only updates

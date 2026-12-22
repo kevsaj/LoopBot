@@ -8,3 +8,4 @@ dist-demo
 
 # Local env (e.g. VITE_TELEMETRY_URL for playtest builds)
 *.local
+dist-web

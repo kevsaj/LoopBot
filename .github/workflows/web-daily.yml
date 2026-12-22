@@ -1,0 +1,37 @@
+name: Web daily
+# Builds the web daily (kisstudios.net/loopbot/daily) on every push to main, and on demand.
+# Download the "loopbot-web-daily" artifact and put its files in the site repo (Portfolio-Next)
+# under public/loopbot/daily/, next to og.png. The bank holds a year of puzzles, so the page only
+# needs a new build when the game changes, not every day.
+#
+# Secrets:
+#   VITE_TELEMETRY_URL (optional) Anonymous stats endpoint, the same one the apps use. The web
+#   daily's rows come in with platform "web-daily" and get their own column in the Funnel tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          VITE_TELEMETRY_URL: ${{ secrets.VITE_TELEMETRY_URL }}
+      - run: 'echo "stats: $([ -n "$VITE_TELEMETRY_URL" ] && echo on || echo off)"'
+        env:
+          VITE_TELEMETRY_URL: ${{ secrets.VITE_TELEMETRY_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loopbot-web-daily
+          path: dist-web/
+          retention-days: 30

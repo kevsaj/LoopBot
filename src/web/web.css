@@ -1,0 +1,100 @@
+/* The web daily (src/web): the home card under the title art, and "Get the app". */
+
+.web-home {
+  height: auto;
+  min-height: calc(100dvh / var(--z, 1));
+  overflow-y: auto;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  gap: 14px;
+}
+.web-hero {
+  flex: 0 0 auto;
+  padding-top: 28px;
+}
+.web-hero .title-bot {
+  width: min(32vw, 18vh, 150px);
+}
+.web-card,
+.web-get {
+  position: relative;
+  width: min(92vw, 420px);
+  padding: 16px 18px;
+  border-radius: var(--r-lg, 18px);
+  background: var(--glass, rgba(27, 29, 42, 0.82));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.web-how {
+  margin: 0;
+  padding-left: 22px;
+  text-align: left;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  display: grid;
+  gap: 6px;
+}
+.web-play {
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+.web-solved {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-base);
+}
+.web-stars {
+  font-size: 34px;
+  letter-spacing: 4px;
+  color: #ffc861;
+}
+.web-streak {
+  margin: 0;
+  color: #ffc861;
+  font-weight: 700;
+}
+.web-note,
+.web-get-pitch {
+  margin: 0;
+  color: var(--quiet);
+  font-size: var(--fs-sm);
+}
+.web-get-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.web-get-links .web-store {
+  flex: 1 1 150px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.web-foot {
+  position: relative;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--quiet);
+}
+.web-foot a {
+  color: inherit;
+}
+/* On the results card, "Get the app" sits inside the card: no second panel. */
+.results .web-get {
+  width: 100%;
+  padding: 6px 0 0;
+  background: none;
+  border: 0;
+}

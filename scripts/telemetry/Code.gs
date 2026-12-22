@@ -23,7 +23,10 @@ var FEEDBACK_COLS = ['received', 'version', 'platform', 'mood', 'floor', 'floorT
 var ERROR_COLS = ['received', 'install', 'version', 'platform', 'message', 'where', 'os', 'device', 'webview', 'screen'];
 // replay_saved, link_opened, cozy_on and first_launch_skip are for features still to come: accepted
 // now so a later game build can send them without redeploying this script.
-var TYPES = { session: 1, floor_start: 1, run: 1, hint: 1, floor_clear: 1, floor_leave: 1, under_par: 1, share: 1, replay_saved: 1, link_opened: 1, cozy_on: 1, first_launch_skip: 1 };
+var TYPES = { session: 1, floor_start: 1, run: 1, hint: 1, floor_clear: 1, floor_leave: 1, under_par: 1, share: 1, replay_saved: 1, link_opened: 1, cozy_on: 1, first_launch_skip: 1, web_store: 1 };
+// The web daily (kisstudios.net/loopbot/daily) sends platform 'web-daily'. Its players get their own
+// Funnel column and stay out of the app columns, since they never see Floor 1.
+var WEB_DAILY = 'web-daily';
 var FLOORS = 50;
 
 function doPost(e) {
@@ -214,7 +217,7 @@ function refreshFunnel() {
     if (!id || skip[id]) return;
     var t = r[4] instanceof Date ? r[4] : r[0] instanceof Date ? r[0] : null;
     if (!t) return;
-    (by[id] = by[id] || []).push({ t: t.getTime(), version: String(r[2]), type: r[5], floor: String(r[6]), result: String(r[7]) });
+    (by[id] = by[id] || []).push({ t: t.getTime(), version: String(r[2]), platform: String(r[3]), type: r[5], floor: String(r[6]), result: String(r[7]) });
   });
 
   var dayOf = function (ms) {
@@ -234,7 +237,7 @@ function refreshFunnel() {
     var end = start + FIRST_SESSION_MS;
     var firstFloorAt = null;
     var firstDay = dayNum(dayOf(start));
-    var p = { version: rows[0].version, age: today - firstDay, firstRunSec: null, run1: false, f5first: false, f1open: false, f1clear: false, f2open: false, f2clear: false, d1: false, d7: false, dailySolved: false, dailyShared: false, shared: false, extra: {} };
+    var p = { web: rows[0].platform === WEB_DAILY, version: rows[0].version, age: today - firstDay, firstRunSec: null, run1: false, f5first: false, f1open: false, f1clear: false, f2open: false, f2clear: false, d1: false, d7: false, dailySolved: false, dailyShared: false, shared: false, extra: {} };
     rows.forEach(function (r) {
       var first = r.t < end;
       var d = dayNum(dayOf(r.t)) - firstDay;
@@ -255,7 +258,7 @@ function refreshFunnel() {
         p.shared = true;
         if (r.result === 'daily' || r.result === 'boss') p.dailyShared = true;
       }
-      if (r.type === 'replay_saved' || r.type === 'link_opened' || r.type === 'cozy_on' || r.type === 'first_launch_skip') p.extra[r.type] = true;
+      if (r.type === 'replay_saved' || r.type === 'link_opened' || r.type === 'cozy_on' || r.type === 'first_launch_skip' || r.type === 'web_store') p.extra[r.type] = true;
     });
     return p;
   });
@@ -270,10 +273,13 @@ function refreshFunnel() {
     for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
     return 0;
   });
+  var web = players.filter(function (p) { return p.web; });
+  players = players.filter(function (p) { return !p.web; });
   var groups = [{ name: 'All players', list: players }].concat(
     vlist.map(function (v) {
       return { name: 'Started on ' + v, list: players.filter(function (p) { return p.version === v; }) };
-    })
+    }).filter(function (g) { return g.list.length; }),
+    web.length ? [{ name: 'Web daily', list: web }] : []
   );
 
   var rate = function (list, eligible, hit) {
@@ -308,7 +314,8 @@ function refreshFunnel() {
     ['Daily solvers who shared a daily', '10%', function (l) { return rate(l, function (p) { return p.dailySolved; }, function (p) { return p.dailyShared; }); }],
     ['Players who shared anything', '', function (l) { return rate(l, all, function (p) { return p.shared; }); }],
     ['Saved a replay (feature not built yet)', '', count('replay_saved')],
-    ['Opened a shared link (feature not built yet)', '', count('link_opened')],
+    ['Opened a shared daily link', '', count('link_opened')],
+    ['Tapped a store or beta link (web daily)', '', count('web_store')],
     ['Turned on cozy mode (feature not built yet)', '', count('cozy_on')],
     ['First launch went straight to Floor 1 (builds from 1.1.3)', '', count('first_launch_skip')],
     ['Store page to install', '30%', function (l) { return l === players ? 'See Play Console > Store performance and App Store Connect > Analytics' : ''; }],
