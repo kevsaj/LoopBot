@@ -14,8 +14,8 @@ export interface ShareCard {
   board: HTMLImageElement | null;
   /** The program as code. Left out for the daily challenge, so the picture gives nothing away. */
   code?: CodeLine[];
-  /** The daily challenge: the streak, shown where the code would be. */
-  daily?: { streak: number };
+  /** The daily challenge: the streak and how the runs went (squares), shown where the code would be, and the puzzle's link. */
+  daily?: { streak: number; runs?: string; link?: string };
   commands: number;
   steps: number;
   par: { commands: number; steps: number };
@@ -192,6 +192,10 @@ export function drawShareCard(c: ShareCard, canvas: HTMLCanvasElement = document
     g.font = `500 34px ${SANS}`;
     g.fillStyle = '#a7a9c4';
     g.fillText(t('par {n}', { n: c.par.commands }), mid, cy + 300, bw - 72);
+    if (c.daily?.runs) {
+      g.font = `400 48px ${SANS}`;
+      g.fillText(c.daily.runs, mid, cy + 380, bw - 72);
+    }
     if (c.daily && c.daily.streak > 1) {
       g.font = `700 40px ${SANS}`;
       g.fillStyle = GOLD;
@@ -209,7 +213,7 @@ export function drawShareCard(c: ShareCard, canvas: HTMLCanvasElement = document
   g.fillText(score, 60, H - 82, W - 120);
   g.font = `500 28px ${SANS}`;
   g.fillStyle = '#a7a9c4';
-  const invite = c.daily ? t('Play the LoopBot Daily: kisstudios.net/loopbot') : t('Can you do it in fewer? Play LoopBot: kisstudios.net/loopbot');
+  const invite = c.daily ? (c.daily.link ? t('Play this puzzle in your browser: {link}', { link: c.daily.link }) : t('Play the LoopBot Daily: kisstudios.net/loopbot')) : t('Can you do it in fewer? Play LoopBot: kisstudios.net/loopbot');
   g.fillText(invite, 60, H - 36, W - 120);
 
   return canvas;

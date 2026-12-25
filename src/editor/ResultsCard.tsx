@@ -8,8 +8,9 @@ import { track } from '../telemetry';
 import { DEFAULT_HOUR, declineReminder, hourLabel, loadReminder, remindersAvailable, setReminder } from '../reminder';
 import { fx } from '../audio/feedback';
 import { burst, reducedMotion, stop } from '../fx/confetti';
-import { DEMO } from '../demo';
-import { shortDate } from '../daily';
+import { DEMO, WEB_DAILY } from '../demo';
+import { GetTheApp } from '../web/GetTheApp';
+import { puzzleNumber, shortDate } from '../daily';
 import { msg, t, tn } from '../i18n';
 import { earlyGoal } from '../rewards/gift';
 import { beatsPar } from '../progress';
@@ -104,7 +105,9 @@ export function ResultsCard({ floorNumber, floorId = '', tower = 1, floorCount, 
     if (sharing) return;
     fx.tap();
     setSharing(true);
-    let r: ShareResult = onShareImage ? await onShareImage() : 'failed';
+    // The web daily shares its text first: it carries the link, so a friend can play the same puzzle
+    // (a picture would download as a file on a computer).
+    let r: ShareResult = WEB_DAILY && daily ? await shareText(daily.share) : onShareImage ? await onShareImage() : 'failed';
     // The daily always has its text line to fall back on if the picture can't be made.
     if (daily && (r === 'failed' || !onShareImage)) r = await shareText(daily.share);
     setSharing(false);
@@ -132,7 +135,7 @@ export function ResultsCard({ floorNumber, floorId = '', tower = 1, floorCount, 
     const on = await nudge!.answer(yes);
     if (yes) setNudgeNote(on ? t("Deal. If you don't drop by tomorrow, I'll send one reminder. Just one.") : t('Notifications are off for LoopBot. You can allow them in your phone settings.'));
   };
-  const title = custom ? (custom.title ?? t('Your floor')) : overflow ? t('Overflow · Floor {n}', { n: overflow.floor }) : daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily · {date}', { date: shortDate(daily.date) })) : t('Floor {n}', { n: floorNumber });
+  const title = custom ? (custom.title ?? t('Your floor')) : overflow ? t('Overflow · Floor {n}', { n: overflow.floor }) : daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily #{n} · {date}', { n: puzzleNumber(daily.date), date: shortDate(daily.date) })) : t('Floor {n}', { n: floorNumber });
   // Tower 1's first floors point at the next thing to aim for: a gift, PATCH's call, loops.
   const goal = !daily && !custom && !overflow ? earlyGoal(tower, floorNumber, prevBest === 0, DEMO) : null;
   const tip =
@@ -306,8 +309,13 @@ export function ResultsCard({ floorNumber, floorId = '', tower = 1, floorCount, 
             {t("Meridian Spire is back online and VANTA's drones are grounded. LoopBot rides the elevator down to meet PATCH at last. More towers are on the way.")}
           </p>
         )}
+        {WEB_DAILY && daily && shown >= 3 && <GetTheApp />}
         <div className="results-actions">
-          {custom || daily ? (
+          {WEB_DAILY && daily ? (
+            <button type="button" className={`pill primary results-main${shown >= 3 ? ' nudge' : ''}`} onClick={share} disabled={sharing} aria-busy={sharing}>
+              <Icon name="share" size={20} /> {t('Share your result')}
+            </button>
+          ) : custom || daily ? (
             <button type="button" className={`pill primary results-main${shown >= 3 ? ' nudge' : ''}`} onClick={() => (fx.tap(), onTower())}>
               {t('Done')}
             </button>
@@ -324,7 +332,13 @@ export function ResultsCard({ floorNumber, floorId = '', tower = 1, floorCount, 
             <button type="button" className="pill" onClick={() => (fx.tap(), onRetry())}>
               <Icon name="reset" size={18} /> {t('Try again')}
             </button>
-            {!custom && (daily || onShareImage) && <ShareButton busy={sharing} onClick={share} />}
+            {WEB_DAILY && daily ? (
+              <button type="button" className="pill" onClick={() => (fx.tap(), onTower())}>
+                {t('Done')}
+              </button>
+            ) : (
+              !custom && (daily || onShareImage) && <ShareButton busy={sharing} onClick={share} />
+            )}
           </div>
           {onSurvey && shown >= 3 && (
             <button type="button" className="link-btn survey-link" onClick={() => (fx.tap(), onSurvey())}>

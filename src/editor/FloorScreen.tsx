@@ -40,7 +40,8 @@ import { track } from '../telemetry';
 import { FeedbackSheet } from '../FeedbackSheet';
 import { markSurveyDone, surveyDue } from '../survey';
 import { SurveySheet } from '../survey/SurveyCards';
-import { DIFFICULTY_LABEL, TWIST_ICON, TWIST_RULE, difficultyOn, shareText, shortDate, twistOn } from '../daily';
+import { DIFFICULTY_LABEL, TWIST_ICON, TWIST_RULE, difficultyOn, puzzleLink, puzzleNumber, runSquares, shareText, WEB_DAILY_HOST, shortDate, twistOn } from '../daily';
+import type { RunMark } from '../daily';
 import { msg, t, tn } from '../i18n';
 import { announce } from '../a11y/announce';
 import { describeBrief } from '../a11y/describe';
@@ -123,6 +124,8 @@ export interface DailyProps {
   streak: number;
   /** A streak freeze covered yesterday (shown on the results card). */
   froze?: boolean;
+  /** The web daily's starter puzzle (src/web): an easier one for a new player. */
+  starter?: boolean;
   onClear(stars: number): void;
 }
 
@@ -250,7 +253,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
   // The player survey link on the results card (Tower 1 Floor 5 on, until answered once).
   const [offerSurvey, setOfferSurvey] = useState(() => !daily && !custom && !overflow && surveyDue(level.id));
   // Anonymous play stats for this visit to the floor (see src/telemetry.ts).
-  const visit = useRef({ start: Date.now(), runs: 0, hints: 0, cleared: false });
+  const visit = useRef({ start: Date.now(), runs: 0, hints: 0, cleared: false, marks: [] as RunMark[] });
   useEffect(() => {
     const v = visit.current;
     track({ type: 'floor_start', floor: level.id });
@@ -383,6 +386,8 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
       setLucky(o.status === 'cleared' && !allClear);
       const v = visit.current;
       v.runs += 1;
+      // The daily's share text shows how the runs went up to the first clear (a row of squares).
+      if (!v.cleared) v.marks.push(o.status);
       track({ type: 'run', floor: level.id, result: o.status, commands: countCommands(program), steps: o.steps, run: v.runs });
       if (o.status === 'crashed') {
         setCrashId(o.blockId);
@@ -754,7 +759,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
               : overflow
                 ? t('{place}: back', { place: t('Overflow · Floor {n}', { n: overflow.floor }) })
                 : daily
-                  ? t('{place}: back', { place: daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily · {date}', { date: shortDate(daily.date) }) })
+                  ? t('{place}: back', { place: daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily #{n} · {date}', { n: puzzleNumber(daily.date), date: shortDate(daily.date) }) })
                   : t('Tower · Floor {n}: back to the tower map', { n: floorNumber })
           }
         />
@@ -770,14 +775,21 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
             </div>
           ) : (
             <span className="screen-kicker">
-              <span aria-hidden="true">{custom ? custom.back : daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily · {date}', { date: shortDate(daily.date) })) : t('Floor {n}', { n: floorNumber })}</span>
-              {daily && (daily.boss ? <span className="daily-diff diff-boss">👑 {t('Boss')}</span> : <span className={`daily-diff diff-${difficultyOn(daily.date)}`}>{t(DIFFICULTY_LABEL[difficultyOn(daily.date)])}</span>)}
+              <span aria-hidden="true">{custom ? custom.back : daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily #{n}', { n: puzzleNumber(daily.date) })) : t('Floor {n}', { n: floorNumber })}</span>
+              {daily &&
+                (daily.boss ? (
+                  <span className="daily-diff diff-boss">👑 {t('Boss')}</span>
+                ) : daily.starter ? (
+                  <span className="daily-diff diff-easy">{t('Starter')}</span>
+                ) : (
+                  <span className={`daily-diff diff-${difficultyOn(daily.date)}`}>{t(DIFFICULTY_LABEL[difficultyOn(daily.date)])}</span>
+                ))}
             </span>
           )}
           <h1 className="floor-name">
             {level.title}
           </h1>
-          {daily && !daily.boss && twistOn(daily.date) && (
+          {daily && !daily.boss && !daily.starter && twistOn(daily.date) && (
             <p className="daily-rule">
               <span aria-hidden="true">{TWIST_ICON[twistOn(daily.date)!]}</span> {t(TWIST_RULE[twistOn(daily.date)!])}
             </p>
@@ -1087,10 +1099,12 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
               : async () => {
                   const tw = towerOf(Number(/^t(\d+)-/.exec(level.id)?.[1] ?? 1));
                   const card = drawShareCard({
-                    title: daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily · {date}', { date: shortDate(daily.date) })) : t('Floor {n} · {title}', { n: floorNumber, title: level.title }),
+                    title: daily ? (daily.boss ? t('Sunday boss · {date}', { date: shortDate(daily.date) }) : t('Daily #{n} · {date}', { n: puzzleNumber(daily.date), date: shortDate(daily.date) })) : t('Floor {n} · {title}', { n: floorNumber, title: level.title }),
                     subtitle: daily
                       ? daily.boss
                         ? t('The biggest floor of the week')
+                        : daily.starter
+                          ? t('Starter puzzle')
                         : twistOn(daily.date)
                           ? `${t('{difficulty} puzzle', { difficulty: t(DIFFICULTY_LABEL[difficultyOn(daily.date)]) })} · ${t(TWIST_RULE[twistOn(daily.date)!])}`
                           : t('{difficulty} puzzle', { difficulty: t(DIFFICULTY_LABEL[difficultyOn(daily.date)]) })
@@ -1099,7 +1113,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
                     band: level.band,
                     board: await snapshotBoard(),
                     code: daily ? undefined : toCode(program, routines, !!level.recursion, partner),
-                    daily: daily && { streak: daily.boss ? 0 : daily.streak },
+                    daily: daily && { streak: daily.boss ? 0 : daily.streak, runs: runSquares(visit.current.marks), link: daily.boss ? WEB_DAILY_HOST : puzzleLink(puzzleNumber(daily.date)) },
                     commands: total,
                     steps: outcome.steps,
                     par: level.par,
@@ -1107,7 +1121,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
                   const png = await canvasToBlob(card);
                   if (!png) return 'failed';
                   if (daily) {
-                    const text = shareText(daily.date, level, earned, total, daily.streak, daily.boss);
+                    const text = shareText(daily.date, level, earned, total, daily.streak, daily.boss, { runs: visit.current.marks, starter: daily.starter });
                     return shareImage(png, text, `loopbot-${daily.boss ? 'boss' : 'daily'}-${daily.date}.png`);
                   }
                   return shareImage(png, tn(total, 'I cleared Floor {floor} of LoopBot in {n} command. Can you do it in fewer?', 'I cleared Floor {floor} of LoopBot in {n} commands. Can you do it in fewer?', { floor: floorNumber }), `loopbot-floor-${floorNumber}.png`);
@@ -1120,7 +1134,7 @@ export function FloorScreen({ level, floorNumber, floorCount, progress, setProgr
               onBoss: daily.onBoss,
               streak: daily.boss ? 0 : daily.streak,
               froze: daily.froze,
-              share: shareText(daily.date, level, earned, total, daily.streak, daily.boss),
+              share: shareText(daily.date, level, earned, total, daily.streak, daily.boss, { runs: visit.current.marks, starter: daily.starter }),
             }
           }
         />

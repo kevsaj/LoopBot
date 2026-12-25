@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import WebDaily from './web/WebDaily';
+import './web/web.css';
+import { WEB_DAILY } from './demo';
 import './styles.css';
 import './colourful.css';
 import { restoreSaves } from './storage/persist';
@@ -30,7 +33,7 @@ void Promise.allSettled([restoreSaves(), readDeviceTextSize()]).finally(() => {
   applyColourful();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      {WEB_DAILY ? <WebDaily /> : <App />}
     </StrictMode>,
   );
   hideSplash();

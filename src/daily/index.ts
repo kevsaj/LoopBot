@@ -5,12 +5,14 @@ import type { LevelFile } from '../sim/types';
 import type { Progress } from '../progress';
 import { expandDaily } from './entry';
 import type { DailyEntry, Difficulty, Twist } from './entry';
-import { DEMO } from '../demo';
+import { DEMO, WEB_DAILY } from '../demo';
+import { WEB_DAILY_HOST, puzzleLink, puzzleNumber } from './number';
 import { bankIndex, bossIndex, dateKey, dayNumber, difficultyFor, isBossDay, keyFromDay, themeOf, twistFor, weekday } from './calendar';
 import { markSavesDirty } from '../storage/persist';
 import { lang, msg, t, tn } from '../i18n';
 
 export { dateKey } from './calendar';
+export { PUZZLE_EPOCH, WEB_DAILY_HOST, WEB_DAILY_URL, dateOfPuzzle, puzzleFromUrl, puzzleLink, puzzleNumber } from './number';
 export type { Difficulty, Twist } from './entry';
 
 /** The daily challenge opens once loops have been taught (Floor 11 is the first repeat floor). */
@@ -194,8 +196,8 @@ export const bossId = (date: string) => `daily-${date}-boss`;
 let bank: Promise<DailyEntry[]> | null = null;
 /** The bank loads on demand, so it never slows down the first screen. */
 function loadBank(): Promise<DailyEntry[]> {
-  // The itch.io demo has no daily challenge, so its build leaves the bank out.
-  bank ??= DEMO ? Promise.resolve([]) : import('./bank.json').then((m) => m.default as unknown as DailyEntry[]);
+  // The itch.io demo has no daily challenge, so its build leaves the bank out (the web daily keeps it).
+  bank ??= DEMO && !WEB_DAILY ? Promise.resolve([]) : import('./bank.json').then((m) => m.default as unknown as DailyEntry[]);
   return bank;
 }
 
@@ -251,7 +253,7 @@ const INTROS = [
  * other than `today`, so storage doesn't grow day after day.
  */
 export function pruneOldDailies(today: string, p: Progress, playing: string = today): Progress {
-  const keepIds = new Set([`daily-${today}`, `daily-${playing}`, bossId(today), bossId(playing), `daily-warmup-${today}`]);
+  const keepIds = new Set([`daily-${today}`, `daily-${playing}`, bossId(today), bossId(playing), `daily-warmup-${today}`, `daily-${today}-starter`, `daily-${playing}-starter`]);
   try {
     const stale: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -276,16 +278,42 @@ export function pruneOldDailies(today: string, p: Progress, playing: string = to
   return revealed === p.revealed && fails === p.fails ? p : { ...p, revealed, fails };
 }
 
-/** The result line players can share: no spoilers, just how they did. */
-export function shareText(date: string, level: LevelFile, stars: number, commands: number, streak: number, boss = false): string {
-  const tw = twistOn(date);
+/** How each run of a daily went, in order: the share text's row of squares (no spoilers). */
+export type RunMark = 'cleared' | 'crashed' | 'ended';
+const RUN_SQUARE: Record<RunMark, string> = { crashed: '🟥', ended: '🟨', cleared: '🟩' };
+/** The most squares in the row; more runs than this show as "+n". */
+export const MAX_RUN_SQUARES = 8;
+
+/** "🟥🟨🟩": one square per run, red for a crash, yellow for stopping short, green for the clear. */
+export function runSquares(runs: RunMark[]): string {
+  const shown = runs.length > MAX_RUN_SQUARES ? [...runs.slice(0, MAX_RUN_SQUARES - 1), runs[runs.length - 1]] : runs;
+  const extra = runs.length - shown.length;
+  return shown.map((r, i) => (extra && i === shown.length - 1 ? `+${extra} ` : '') + RUN_SQUARE[r]).join('');
+}
+
+export interface ShareExtras {
+  /** Each run on the way to the clear, for the row of squares. */
+  runs?: RunMark[];
+  /** The web daily's starter puzzle (an easier one for a new player), not the day's own. */
+  starter?: boolean;
+}
+
+/** The result players can share: no spoilers, just how they did, the puzzle number and a link to play it. */
+export function shareText(date: string, level: LevelFile, stars: number, commands: number, streak: number, boss = false, extras: ShareExtras = {}): string {
+  const tw = extras.starter ? null : twistOn(date);
+  const n = puzzleNumber(date);
   const lines = [
     boss
-      ? `${t('LoopBot Sunday boss')} · ${shortDate(date)}`
-      : `${t('LoopBot Daily')} · ${shortDate(date)} · ${t(DIFFICULTY_LABEL[difficultyOn(date)])}${tw ? ` · ${TWIST_ICON[tw]} ${t(TWIST_RULE[tw])}` : ''}`,
+      ? `${t('LoopBot Sunday boss')} #${n}`
+      : extras.starter
+        ? `${t('LoopBot Daily')} #${n} · ${t('Starter puzzle')}`
+        : `${t('LoopBot Daily')} #${n} · ${t(DIFFICULTY_LABEL[difficultyOn(date)])}${tw ? ` · ${TWIST_ICON[tw]} ${t(TWIST_RULE[tw])}` : ''}`,
     `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}  ${tn(commands, '{n} command (par {par})', '{n} commands (par {par})', { par: level.par.commands })}`,
   ];
+  if (extras.runs?.length) lines.push(runSquares(extras.runs));
   if (streak > 1 && !boss) lines.push(`🔥 ${tn(streak, '{n}-day streak', '{n}-day streak')}`);
+  // Bosses aren't on the web daily, so their link is the plain page.
+  lines.push(boss ? WEB_DAILY_HOST : puzzleLink(n));
   return lines.join('\n');
 }
 
@@ -337,3 +365,33 @@ export function dailyHintReward(before: DailyState, after: DailyState, date: str
   if ((before.best[date] ?? 0) > 0) return 0;
   return DAILY_HINT + (after.streak > before.streak && after.streak % FREEZE_EVERY === 0 ? STREAK_HINTS : 0);
 }
+
+// --- The web daily's starter puzzle ---
+
+/** Web daily players get the starter puzzle until they have cleared this many dailies. */
+export const STARTER_CLEARS = 3;
+
+/**
+ * The starter puzzle for a date: that week's Monday, an easy classic day (no theme rule). Everyone
+ * new on the same day gets the same starter, so their shared results still match.
+ */
+export function starterDate(date: string): string {
+  const day = dayNumber(date);
+  return keyFromDay(day - ((weekday(day) + 6) % 7));
+}
+
+/**
+ * A new player on a day harder than Easy plays the starter first: the web daily is many people's
+ * first LoopBot puzzle, and a Saturday puzzle is a rough first go. Easy days need no starter.
+ */
+export function starterDue(s: DailyState, date: string): boolean {
+  return difficultyOn(date) !== 'easy' && Object.values(s.best).filter((n) => n > 0).length < STARTER_CLEARS;
+}
+
+/** The starter floor for a date, under its own id so its saved program doesn't mix with the day's. */
+export async function starterLevel(date: string): Promise<LevelFile> {
+  const level = await dailyLevel(starterDate(date));
+  return { ...level, id: `daily-${date}-starter`, story: { intro: patch(t(STARTER_INTRO)), outro: null } };
+}
+
+const STARTER_INTRO = msg("New here? This one's a gentle start. Today's own puzzle waits on the home screen when you're ready.");
